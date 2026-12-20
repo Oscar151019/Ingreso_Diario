@@ -1,0 +1,9 @@
+{
+  "name": "Actividad Diaria",
+  "short_name": "Actividad",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f4c81",
+  "description": "Control de actividades diarias, pendientes y registro en Google Sheets."
+}
