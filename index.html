@@ -1,356 +1,535 @@
-const SPREADSHEET_ID = '102PfY7s0MRRk8sy3DidyUARGpFTgfYD9Ff09m5p3wHA';
-const SHEET_DATOS  = 'Datos';
-const SHEET_BASE   = 'Base';
-const SHEET_REGLAS = 'Reglas';
-const SHEET_VARIOS = 'Varios';
-
-function norm_(v) {
-  return String(v || '').trim().toUpperCase().replace(/\s+/g, ' ');
-}
-
-function toYMD_(val, tz) {
-  if (!val) return '';
-  if (val instanceof Date) return Utilities.formatDate(val, tz, 'yyyy-MM-dd');
-  const s = String(val).trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? '' : Utilities.formatDate(d, tz, 'yyyy-MM-dd');
-}
-
-function parseYMD_(ymd) {
-  const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(y, m - 1, d, 12, 0, 0);
-}
-
-function parseFechaProg_(val) {
-  if (!val) return null;
-  if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
-  const s = String(val).trim();
-  if (!s) return null;
-  // Soporta 'YYYY-MM-DDTHH:mm' o 'YYYY-MM-DD'
-  const iso = s.length === 10 ? `${s}T00:00:00` : s;
-  const d = new Date(iso);
-  return isNaN(d.getTime()) ? null : d;
-}
-
-function formatDilacion_(ms) {
-  const totalMin = Math.max(0, Math.floor(ms / 60000));
-  const dias = Math.floor(totalMin / 1440);
-  const horas = Math.floor((totalMin % 1440) / 60);
-  const mins = totalMin % 60;
-  const parts = [];
-  if (dias > 0) parts.push(`${dias}d`);
-  if (horas > 0 || dias > 0) parts.push(`${horas}h`);
-  parts.push(`${mins}m`);
-  return parts.join(' ');
-}
-
-function ensureVariosSheet_(ss) {
-  let ws = ss.getSheetByName(SHEET_VARIOS);
-  if (!ws) ws = ss.insertSheet(SHEET_VARIOS);
-  if (ws.getLastRow() === 0) {
-    ws.appendRow([
-      'CODIGO', 'MARCA TEMPORAL', 'AREA', 'TAREA',
-      'ESTADO', 'FECHA FIN', 'DILACIÓN', 'FECHA_PROGRAMADA'
-    ]);
-  } else if (ws.getLastColumn() < 8) {
-    ws.getRange(1, 8).setValue('FECHA_PROGRAMADA');
-  }
-  return ws;
-}
-
-function leerReglas_(wsReglas, tz) {
-  if (!wsReglas) return [];
-  const lastRow = wsReglas.getLastRow();
-  if (lastRow < 2) return [];
-  const rows = wsReglas.getRange(2, 1, lastRow - 1, 7).getValues();
-  const reglas = [];
-
-  rows.forEach(r => {
-    const trabajo     = String(r[0] || '').trim();
-    const area        = String(r[1] || '').trim().toUpperCase();
-    const tipo        = norm_(r[2]);
-    const diasStr     = String(r[3] || '').trim();
-    const rangosStr   = String(r[4] || '').trim();
-    const activo      = norm_(r[5] || 'SI');
-    const fechaInicio = toYMD_(r[6], tz) || '2026-12-20';
-
-    if (!trabajo || activo === 'NO') return;
-
-    const dias = diasStr
-      ? diasStr.split(',').map(x => Number(x.trim())).filter(n => !isNaN(n))
-      : [];
-
-    const rangos = [];
-    if (rangosStr) {
-      rangosStr.split(',').forEach(part => {
-        const [ini, fin] = part.trim().split('-').map(Number);
-        if (!isNaN(ini) && !isNaN(fin)) rangos.push([ini, fin]);
-      });
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>Actividad Diaria</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
     }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 560px; }
+    .header { margin-bottom: 14px; }
+    .header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
+    .header p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px 8px; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; font-weight: 600; font-size: 0.83rem; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 0.72rem; background: #dc2626; color: #fff; }
+    .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 14px; }
+    .toolbar { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+    .toolbar .grow { flex: 1; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
+    input[type="date"], input[type="datetime-local"], input[type="text"], select, textarea { width: 100%; padding: 9px 11px; font-size: 0.92rem; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
+    .btn { padding: 10px 14px; font-size: 0.9rem; font-weight: 600; color: #fff; background: var(--primary); border: none; border-radius: 8px; cursor: pointer; }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-full { width: 100%; padding: 12px; margin-top: 6px; }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: #991b1b; }
+    .section-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title.danger { color: var(--danger); }
+    .section-title.primary { color: var(--primary); }
+    .section-title.info { color: var(--info); }
 
-    reglas.push({ trabajo, area, tipo, dias, rangos, fechaInicio });
-  });
+    .area-group { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+    .area-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: #f8fafc; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--primary); text-align: left; }
+    .area-header.overdue-header { background: #fef2f2; color: var(--danger); }
+    .area-header-right { display: flex; align-items: center; gap: 8px; }
+    .area-count { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #1e293b; }
+    .area-count.has-pending { background: var(--danger); color: #fff; }
+    .area-count.all-done { background: var(--ok-bg); color: #166534; }
+    .area-toggle { font-size: 1rem; font-weight: 700; width: 18px; text-align: center; }
+    .area-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); }
+    .area-body.collapsed { display: none; }
 
-  return reglas;
-}
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    .task-item.overdue { border-color: #fecaca; background: #fef2f2; }
+    .task-item.done { background: #f0fdf4; border-color: #bbf7d0; }
+    .task-item.scheduled { background: #f8fafc; border-color: #bfdbfe; }
+    .task-name { font-weight: 600; font-size: 0.92rem; word-break: break-word; }
+    .task-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+    .dilacion-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
+    .prog-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--info-bg); color: var(--info); }
+    .btn-ok { padding: 7px 12px; border-radius: 8px; border: none; background: var(--ok); color: #fff; font-weight: 600; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    .btn-ok:disabled { background: #9ca3af; cursor: not-allowed; }
+    .pill-done { padding: 5px 10px; border-radius: 999px; background: var(--ok-bg); color: #166534; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .form-group { margin-bottom: 12px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin: 10px 0 14px; }
+    .hidden { display: none; }
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; text-align: center; display: none; }
+    .msg.success { display: block; background: var(--ok-bg); color: #166534; }
+    .msg.error { display: block; background: var(--danger-bg); color: var(--danger); }
+    .empty { font-size: 0.86rem; color: var(--muted); padding: 10px; text-align: center; border: 1px dashed var(--border); border-radius: 8px; }
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Actividad Diaria</h1>
+      <p>Control de pendientes por área e ingreso diario (Varios)</p>
+    </div>
 
-function aplicaRegla_(regla, dateObj) {
-  const dow = dateObj.getDay();
-  const day = dateObj.getDate();
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPendBtn">Pendientes <span class="badge hidden" id="badgePend">0</span></button>
+      <button class="tab-btn" id="tabVariosBtn">Ingreso diario <span class="badge hidden" id="badgeVarios">0</span></button>
+      <button class="tab-btn" id="tabAjustesBtn">Ajustes</button>
+    </div>
 
-  if (regla.tipo === 'DIARIO') return true;
-  if (regla.tipo === 'LUN_VIE') return dow >= 1 && dow <= 5;
-  if (regla.tipo === 'DIAS_SEMANA') return regla.dias.includes(dow);
-  if (regla.tipo === 'RANGO_MES') return regla.rangos.some(([ini, fin]) => day >= ini && day <= fin);
-  return false;
-}
+    <!-- PESTAÑA 1: PENDIENTES AGRUPADOS POR ÁREA -->
+    <div id="viewPend" class="card">
+      <div class="toolbar">
+        <div class="grow">
+          <label for="fechaConsulta">Fecha de consulta</label>
+          <input type="date" id="fechaConsulta" />
+        </div>
+        <button class="btn" id="btnRefrescar">Actualizar</button>
+      </div>
 
-function getCatalogos_(wsDatos, reglas) {
-  const catalogos = { PERSONAL: [], TEX: [], MASIVO: [] };
+      <div id="bloqueAtrasados" class="hidden">
+        <div class="section-title danger">
+          <span>Atrasados (días anteriores)</span>
+          <span id="countAtrasados">0</span>
+        </div>
+        <div id="listaAtrasados"></div>
+      </div>
 
-  if (wsDatos) {
-    const lastRow = Math.max(wsDatos.getLastRow(), 2);
-    [
-      { area: 'PERSONAL', col: 3 },
-      { area: 'TEX', col: 5 },
-      { area: 'MASIVO', col: 7 }
-    ].forEach(({ area, col }) => {
-      const vals = wsDatos.getRange(2, col, lastRow - 1, 1).getValues().flat().filter(Boolean);
-      vals.forEach(t => {
-        const clean = String(t).trim();
-        if (clean && !catalogos[area].includes(clean)) catalogos[area].push(clean);
-      });
-    });
-  }
+      <div class="section-title primary">
+        <span>Tareas del día</span>
+        <span id="countHoy">0</span>
+      </div>
+      <div id="listaHoy"><div class="empty">Cargando pendientes...</div></div>
+      <div id="msgPend" class="msg"></div>
+    </div>
 
-  (reglas || []).forEach(r => {
-    const a = r.area || 'OTROS';
-    if (!catalogos[a]) catalogos[a] = [];
-    if (!catalogos[a].includes(r.trabajo)) catalogos[a].push(r.trabajo);
-  });
+    <!-- PESTAÑA 2: INGRESO DIARIO (PESTAÑA VARIOS) -->
+    <div id="viewVarios" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--primary);font-size:1rem;">Nuevo pendiente (Varios)</h3>
+        <form id="variosForm">
+          <div class="form-group">
+            <label for="varioArea">AREA</label>
+            <select id="varioArea" required>
+              <option value="">Cargando áreas...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="varioTarea">TAREA PENDIENTE</label>
+            <textarea id="varioTarea" rows="2" placeholder="Describe la solicitud o tarea pendiente..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="varioFechaProg">PROGRAMAR INICIO (opcional)</label>
+            <input type="datetime-local" id="varioFechaProg" />
+            <div class="hint">Si la dejas vacía, inicia ahora. Si eliges fecha futura, la dilación recién correrá desde ese momento.</div>
+          </div>
+          <button type="submit" class="btn btn-full" id="btnAddVario">Agregar pendiente</button>
+        </form>
+        <div id="msgVario" class="msg"></div>
+      </div>
 
-  return catalogos;
-}
+      <div class="card">
+        <div class="section-title primary" style="margin-top:0;">
+          <span>Pendientes activos en Varios</span>
+          <span id="countVariosActivos">0</span>
+        </div>
+        <div id="listaVariosActivos" class="task-list">
+          <div class="empty">Cargando pendientes de Varios...</div>
+        </div>
 
-function jsonOut_(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+        <div id="bloqueProgramados" class="hidden" style="margin-top:16px;">
+          <div class="section-title info">
+            <span>Programados (próximos)</span>
+            <span id="countVariosProg">0</span>
+          </div>
+          <div id="listaVariosProg" class="task-list"></div>
+        </div>
+      </div>
+    </div>
 
-function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) || '';
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const tz = ss.getSpreadsheetTimeZone() || 'America/Lima';
+    <!-- PESTAÑA 3: AJUSTES / REINICIO -->
+    <div id="viewAjustes" class="card hidden">
+      <h3 style="margin:0 0 8px;color:var(--primary);">Reiniciar Base desde día cero</h3>
+      <p style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);">
+        Limpia los registros de <strong>Base</strong> (conservando encabezados) y opcionalmente actualiza <code>FECHA_INICIO</code> en <strong>Reglas</strong>.
+      </p>
+      <div class="form-group">
+        <label for="nuevaFechaInicio">Nueva fecha de inicio para Reglas (día cero)</label>
+        <input type="date" id="nuevaFechaInicio" />
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="chkBackup" checked />
+        Crear copia de respaldo (<code>Base_BK_...</code>) antes de vaciar
+      </label>
+      <button class="btn btn-danger btn-full" id="btnResetBase">Vaciar Base y reiniciar</button>
+      <div id="msgAjustes" class="msg"></div>
+    </div>
+  </div>
 
-  const wsDatos  = ss.getSheetByName(SHEET_DATOS);
-  const wsBase   = ss.getSheetByName(SHEET_BASE);
-  const wsReglas = ss.getSheetByName(SHEET_REGLAS);
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTCAGe-CQMClidYrqno9-4lFKud3hPYHptrMfD3tlPFRrr5g9qwPZ9Mc5fHiHIrzNEAQ/exec';
 
-  if (action === 'getCatalogos') {
-    const reglas = leerReglas_(wsReglas, tz);
-    return jsonOut_({ status: 'ok', catalogos: getCatalogos_(wsDatos, reglas) });
-  }
-
-  if (action === 'getVarios') {
-    const wsVarios = ensureVariosSheet_(ss);
-    const lastRow = wsVarios.getLastRow();
-    const ahoraMs = Date.now();
-    const pendientes = [];
-
-    if (lastRow > 1) {
-      const rows = wsVarios.getRange(2, 1, lastRow - 1, 8).getValues();
-      rows.forEach(r => {
-        const estado = norm_(r[4]);
-        if (estado === 'COMPLETADO') return;
-
-        const fechaIngreso = r[1] instanceof Date ? r[1] : new Date(r[1]);
-        const progDate = parseFechaProg_(r[7]);
-        const baseDate = progDate || fechaIngreso;
-        const baseMs = isNaN(baseDate.getTime()) ? ahoraMs : baseDate.getTime();
-        const esProgramado = (progDate && progDate.getTime() > ahoraMs);
-
-        pendientes.push({
-          id: String(r[0] || ''),
-          fechaTexto: isNaN(fechaIngreso.getTime()) ? '' : Utilities.formatDate(fechaIngreso, tz, 'dd/MM/yyyy HH:mm'),
-          fechaProgTexto: progDate ? Utilities.formatDate(progDate, tz, 'dd/MM/yyyy HH:mm') : '',
-          area: String(r[2] || '').toUpperCase(),
-          tarea: String(r[3] || ''),
-          estado: esProgramado ? 'PROGRAMADO' : 'PENDIENTE',
-          programado: Boolean(esProgramado),
-          dilacion: esProgramado ? 'Aún no inicia' : formatDilacion_(ahoraMs - baseMs)
+    const tabs = [
+      ['tabPendBtn', 'viewPend'],
+      ['tabVariosBtn', 'viewVarios'],
+      ['tabAjustesBtn', 'viewAjustes']
+    ];
+    tabs.forEach(([btnId, viewId]) => {
+      document.getElementById(btnId).addEventListener('click', () => {
+        tabs.forEach(([b, v]) => {
+          document.getElementById(b).classList.toggle('active', b === btnId);
+          document.getElementById(v).classList.toggle('hidden', v !== viewId);
         });
+        if (btnId === 'tabVariosBtn') cargarVarios();
       });
-    }
-
-    return jsonOut_({ status: 'ok', pendientes: pendientes.reverse() });
-  }
-
-  if (action === 'getPendientes') {
-    const hoyStr = (e.parameter && e.parameter.fecha) || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
-    const hoyObj = parseYMD_(hoyStr);
-    const diasVentana = Math.min(Math.max(Number((e.parameter && e.parameter.ventana) || 60), 1), 180);
-    const reglas = leerReglas_(wsReglas, tz);
-
-    const estadoMap = {};
-    const baseLast = wsBase ? wsBase.getLastRow() : 0;
-    if (wsBase && baseLast > 1) {
-      const baseRows = wsBase.getRange(2, 1, baseLast - 1, 5).getValues();
-      baseRows.forEach(row => {
-        const f = toYMD_(row[1], tz);
-        const t = norm_(row[3]);
-        const est = norm_(row[4]);
-        if (f && t) estadoMap[`${f}|${t}`] = est;
-      });
-    }
-
-    const limiteAtras = new Date(hoyObj.getTime());
-    limiteAtras.setDate(limiteAtras.getDate() - diasVentana);
-
-    const atrasados = [];
-    const hoy = [];
-
-    for (let d = new Date(limiteAtras.getTime()); d <= hoyObj; d.setDate(d.getDate() + 1)) {
-      const dStr = Utilities.formatDate(d, tz, 'yyyy-MM-dd');
-      const esHoy = (dStr === hoyStr);
-
-      reglas.forEach(r => {
-        if (dStr < r.fechaInicio) return;
-        if (!aplicaRegla_(r, d)) return;
-
-        const key = `${dStr}|${norm_(r.trabajo)}`;
-        const estado = estadoMap[key] || 'PENDIENTE';
-        const completado = (estado === 'COMPLETADO');
-
-        const item = {
-          fecha: dStr,
-          esHoy,
-          area: r.area,
-          trabajo: r.trabajo,
-          tipo: r.tipo,
-          estado,
-          completado
-        };
-
-        if (esHoy) hoy.push(item);
-        else if (!completado) atrasados.push(item);
-      });
-    }
-
-    atrasados.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
-
-    return jsonOut_({
-      status: 'ok',
-      fecha: hoyStr,
-      atrasados,
-      hoy,
-      totalPendientes: atrasados.length + hoy.filter(x => !x.completado).length
     });
-  }
 
-  return jsonOut_({ status: 'ok', message: 'API Actividad Diaria activa' });
-}
+    function hoyLocal() {
+      const h = new Date();
+      return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;
+    }
 
-function doPost(e) {
-  try {
-    const data = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const tz = ss.getSpreadsheetTimeZone() || 'America/Lima';
+    const fechaConsulta    = document.getElementById('fechaConsulta');
+    const nuevaFechaInicio = document.getElementById('nuevaFechaInicio');
+    fechaConsulta.value = hoyLocal();
+    nuevaFechaInicio.value = hoyLocal();
 
-    if (data.action === 'addVario') {
-      const wsVarios = ensureVariosSheet_(ss);
-      const id = 'V-' + Date.now();
-      const ahora = new Date();
-      const progDate = parseFechaProg_(data.fechaProgramada);
-      const estadoInicial = (progDate && progDate.getTime() > ahora.getTime())
-        ? 'PROGRAMADO'
-        : 'PENDIENTE';
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = `msg ${type}`;
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
 
-      wsVarios.appendRow([
-        id,
-        ahora,
-        norm_(data.area),
-        String(data.tarea || '').trim(),
-        estadoInicial,
-        '',
-        '',
-        progDate || ''
-      ]);
+    function crearItemHTML(item, isOverdue) {
+      const div = document.createElement('div');
+      div.className = `task-item ${item.completado ? 'done' : (isOverdue ? 'overdue' : '')}`;
+      div.innerHTML = `
+        <div>
+          <div class="task-name">${item.trabajo}</div>
+          <div class="task-meta">${item.fecha} · ${item.estado}</div>
+        </div>
+      `;
+      if (item.completado) {
+        div.innerHTML += `<span class="pill-done">✓ Hecho</span>`;
+      } else {
+        const btn = document.createElement('button');
+        btn.className = 'btn-ok';
+        btn.textContent = '✓ OK';
+        btn.addEventListener('click', () => marcarCompletado(item, btn));
+        div.appendChild(btn);
+      }
+      return div;
+    }
 
-      return jsonOut_({
-        status: 'ok',
-        message: estadoInicial === 'PROGRAMADO'
-          ? 'Tarea programada guardada en Varios.'
-          : 'Pendiente agregado en Varios.'
+    function renderGruposPorArea(container, items, isOverdue) {
+      container.innerHTML = '';
+      const grupos = {};
+      items.forEach(item => {
+        const area = (item.area || 'SIN ÁREA').toUpperCase();
+        if (!grupos[area]) grupos[area] = [];
+        grupos[area].push(item);
+      });
+      Object.keys(grupos).sort().forEach((area, idx) => {
+        const lista = grupos[area];
+        const pendCount = lista.filter(i => !i.completado).length;
+
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'area-group';
+
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = `area-header ${isOverdue ? 'overdue-header' : ''}`;
+
+        const badgeClass = pendCount > 0 ? 'has-pending' : 'all-done';
+        const badgeText  = pendCount > 0 ? `${pendCount} pend.` : `Todo OK (${lista.length})`;
+
+        header.innerHTML = `
+          <span>${area}</span>
+          <span class="area-header-right">
+            <span class="area-count ${badgeClass}">${badgeText}</span>
+            <span class="area-toggle">${idx === 0 ? '−' : '+'}</span>
+          </span>
+        `;
+
+        const body = document.createElement('div');
+        body.className = `area-body ${idx === 0 ? '' : 'collapsed'}`;
+        lista.forEach(item => body.appendChild(crearItemHTML(item, isOverdue)));
+
+        header.addEventListener('click', () => {
+          const collapsed = body.classList.toggle('collapsed');
+          header.querySelector('.area-toggle').textContent = collapsed ? '+' : '−';
+        });
+
+        groupDiv.appendChild(header);
+        groupDiv.appendChild(body);
+        container.appendChild(groupDiv);
       });
     }
 
-    if (data.action === 'okVario') {
-      const wsVarios = ensureVariosSheet_(ss);
-      const lastRow = wsVarios.getLastRow();
-      if (lastRow > 1) {
-        const rows = wsVarios.getRange(2, 1, lastRow - 1, 8).getValues();
-        for (let i = 0; i < rows.length; i++) {
-          if (String(rows[i][0]) === String(data.id)) {
-            const fila = i + 2;
-            const fechaIngreso = rows[i][1] instanceof Date ? rows[i][1] : new Date(rows[i][1]);
-            const progDate = parseFechaProg_(rows[i][7]);
-            const baseDate = progDate || fechaIngreso;
-            const ahora = new Date();
-            const dilacion = isNaN(baseDate.getTime())
-              ? ''
-              : (ahora.getTime() < baseDate.getTime()
-                  ? 'Cerrado antes de iniciar'
-                  : formatDilacion_(ahora.getTime() - baseDate.getTime()));
+    async function cargarPendientes() {
+      const listaHoy = document.getElementById('listaHoy');
+      listaHoy.innerHTML = '<div class="empty">Cargando pendientes...</div>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getPendientes&fecha=${encodeURIComponent(fechaConsulta.value)}`);
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
 
-            wsVarios.getRange(fila, 5, 1, 3).setValues([['COMPLETADO', ahora, dilacion]]);
-            return jsonOut_({ status: 'ok', message: `¡Completado! Dilación total: ${dilacion}` });
-          }
+        const badge = document.getElementById('badgePend');
+        if (json.totalPendientes > 0) {
+          badge.textContent = json.totalPendientes;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
         }
+
+        const bloqueAtr = document.getElementById('bloqueAtrasados');
+        const listaAtr  = document.getElementById('listaAtrasados');
+        if (json.atrasados.length > 0) {
+          bloqueAtr.classList.remove('hidden');
+          document.getElementById('countAtrasados').textContent = json.atrasados.length;
+          renderGruposPorArea(listaAtr, json.atrasados, true);
+        } else {
+          bloqueAtr.classList.add('hidden');
+          listaAtr.innerHTML = '';
+        }
+
+        document.getElementById('countHoy').textContent = json.hoy.length;
+        if (!json.hoy.length) {
+          listaHoy.innerHTML = '<div class="empty">No hay tareas programadas para esta fecha.</div>';
+        } else {
+          renderGruposPorArea(listaHoy, json.hoy, false);
+        }
+      } catch (err) {
+        listaHoy.innerHTML = '<div class="empty">Error al consultar pendientes.</div>';
       }
-      return jsonOut_({ status: 'error', message: 'No se encontró la tarea en Varios.' });
     }
 
-    if (data.action === 'resetBase') {
-      const wsBase = ss.getSheetByName(SHEET_BASE);
-      const lastRow = wsBase.getLastRow();
-      let backupName = '';
-
-      if (lastRow > 1) {
-        if (data.hacerBackup !== false) {
-          const stamp = Utilities.formatDate(new Date(), tz, 'yyyyMMdd_HHmm');
-          backupName = `Base_BK_${stamp}`;
-          const wsBk = ss.insertSheet(backupName);
-          wsBase.getRange(1, 1, lastRow, 5).copyTo(wsBk.getRange(1, 1));
+    async function marcarCompletado(item, btn) {
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fecha: item.fecha, area: item.area, trabajo: item.trabajo, estado: 'COMPLETADO' })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showMsg(document.getElementById('msgPend'), `✓ "${item.trabajo}" guardado en Base.`, 'success');
+          await cargarPendientes();
+        } else {
+          throw new Error(json.message);
         }
-        wsBase.getRange(2, 1, lastRow - 1, 5).clearContent();
+      } catch (err) {
+        showMsg(document.getElementById('msgPend'), 'Error al marcar: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = '✓ OK';
       }
-
-      if (data.nuevaFechaInicio) {
-        const wsReglas = ss.getSheetByName(SHEET_REGLAS);
-        if (wsReglas && wsReglas.getLastRow() > 1) {
-          wsReglas.getRange(2, 7, wsReglas.getLastRow() - 1, 1).setValue(data.nuevaFechaInicio);
-        }
-      }
-
-      return jsonOut_({
-        status: 'ok',
-        message: backupName ? `Base reiniciada. Respaldo: ${backupName}` : 'Base reiniciada.'
-      });
     }
 
-    const wsBase = ss.getSheetByName(SHEET_BASE);
-    wsBase.appendRow([
-      new Date(),
-      data.fecha || '',
-      data.area || '',
-      data.trabajo || '',
-      (data.estado || 'COMPLETADO').toUpperCase()
-    ]);
+    async function cargarAreasVarios() {
+      const sel = document.getElementById('varioArea');
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getCatalogos`);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          sel.innerHTML = '<option value="">Selecciona un área</option>';
+          Object.keys(json.catalogos).sort().forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a;
+            opt.textContent = a;
+            sel.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        sel.innerHTML = '<option value="">Error al cargar áreas</option>';
+      }
+    }
 
-    return jsonOut_({ status: 'ok', message: 'Registro guardado en Base' });
-  } catch (err) {
-    return jsonOut_({ status: 'error', message: err.toString() });
-  }
-}
+    function crearCardVario(item) {
+      const div = document.createElement('div');
+      div.className = `task-item ${item.programado ? 'scheduled' : ''}`;
+      const pill = item.programado
+        ? `<span class="prog-pill">🗓 Inicia: ${item.fechaProgTexto}</span>`
+        : `<span class="dilacion-pill">⏱ Dilación: ${item.dilacion}</span>`;
+      const meta = item.fechaProgTexto
+        ? `${item.area} · Ingreso: ${item.fechaTexto}`
+        : `${item.area} · Ingreso: ${item.fechaTexto}`;
+
+      div.innerHTML = `
+        <div>
+          <div class="task-name">${item.tarea}</div>
+          <div class="task-meta">${meta}</div>
+          ${pill}
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = 'btn-ok';
+      btn.textContent = '✓ OK';
+      btn.addEventListener('click', () => completarVario(item.id, btn));
+      div.appendChild(btn);
+      return div;
+    }
+
+    async function cargarVarios() {
+      const contAct  = document.getElementById('listaVariosActivos');
+      const contProg = document.getElementById('listaVariosProg');
+      const blqProg  = document.getElementById('bloqueProgramados');
+      contAct.innerHTML = '<div class="empty">Cargando pendientes...</div>';
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getVarios`);
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+
+        const all = json.pendientes || [];
+        const activos = all.filter(x => !x.programado);
+        const programados = all.filter(x => x.programado);
+
+        document.getElementById('countVariosActivos').textContent = activos.length;
+        const badge = document.getElementById('badgeVarios');
+        if (activos.length > 0) {
+          badge.textContent = activos.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        contAct.innerHTML = '';
+        if (!activos.length) {
+          contAct.innerHTML = '<div class="empty">No hay pendientes activos en Varios.</div>';
+        } else {
+          activos.forEach(item => contAct.appendChild(crearCardVario(item)));
+        }
+
+        contProg.innerHTML = '';
+        if (programados.length > 0) {
+          blqProg.classList.remove('hidden');
+          document.getElementById('countVariosProg').textContent = programados.length;
+          programados.forEach(item => contProg.appendChild(crearCardVario(item)));
+        } else {
+          blqProg.classList.add('hidden');
+        }
+      } catch (err) {
+        contAct.innerHTML = '<div class="empty">Error al cargar Varios.</div>';
+      }
+    }
+
+    async function completarVario(id, btn) {
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'okVario', id })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showMsg(document.getElementById('msgVario'), json.message, 'success');
+          await cargarVarios();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgVario'), 'Error: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = '✓ OK';
+      }
+    }
+
+    document.getElementById('variosForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnAddVario');
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'addVario',
+            area: document.getElementById('varioArea').value,
+            tarea: document.getElementById('varioTarea').value.trim(),
+            fechaProgramada: document.getElementById('varioFechaProg').value || ''
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showMsg(document.getElementById('msgVario'), json.message, 'success');
+          document.getElementById('varioTarea').value = '';
+          document.getElementById('varioFechaProg').value = '';
+          await cargarVarios();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgVario'), 'Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnResetBase').addEventListener('click', async () => {
+      const fCorte = nuevaFechaInicio.value;
+      const ok = confirm(`¿Seguro que deseas vaciar la pestaña Base y fijar el día cero en ${fCorte}?`);
+      if (!ok) return;
+
+      const btn = document.getElementById('btnResetBase');
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'resetBase',
+            hacerBackup: document.getElementById('chkBackup').checked,
+            nuevaFechaInicio: fCorte
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showMsg(document.getElementById('msgAjustes'), json.message, 'success');
+          fechaConsulta.value = fCorte;
+          await cargarPendientes();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgAjustes'), 'Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnRefrescar').addEventListener('click', cargarPendientes);
+    fechaConsulta.addEventListener('change', cargarPendientes);
+
+    cargarPendientes();
+    cargarAreasVarios();
+    cargarVarios();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
