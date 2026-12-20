@@ -17,6 +17,8 @@
       --border: #e5e7eb;
       --ok: #16a34a;
       --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
       --danger: #b91c1c;
       --danger-bg: #fee2e2;
     }
@@ -27,14 +29,14 @@
     .header h1 { margin: 0; font-size: 1.45rem; color: var(--primary); }
     .header p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { flex: 1; padding: 10px 10px; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .tab-btn { flex: 1; padding: 10px 8px; border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 10px; font-weight: 600; font-size: 0.83rem; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .badge { display: inline-block; margin-left: 5px; padding: 1px 7px; border-radius: 999px; font-size: 0.74rem; background: #dc2626; color: #fff; }
+    .badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 0.72rem; background: #dc2626; color: #fff; }
     .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 14px; }
     .toolbar { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
     .toolbar .grow { flex: 1; }
     label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
-    input[type="date"], select { width: 100%; padding: 9px 11px; font-size: 0.92rem; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
+    input[type="date"], input[type="text"], select, textarea { width: 100%; padding: 9px 11px; font-size: 0.92rem; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
     .btn { padding: 10px 14px; font-size: 0.9rem; font-weight: 600; color: #fff; background: var(--primary); border: none; border-radius: 8px; cursor: pointer; }
     .btn:hover:not(:disabled) { background: var(--primary-hover); }
     .btn:disabled { background: #9ca3af; cursor: not-allowed; }
@@ -45,71 +47,28 @@
     .section-title.danger { color: var(--danger); }
     .section-title.primary { color: var(--primary); }
 
-    /* Desplegables (Acordeón) por área */
     .area-group { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #fff; }
-    .area-header {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 14px;
-      background: #f8fafc;
-      border: none;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--primary);
-      text-align: left;
-    }
-    .area-header.overdue-header {
-      background: #fef2f2;
-      color: var(--danger);
-    }
-    .area-header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .area-count {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #1e293b;
-    }
-    .area-count.has-pending {
-      background: var(--danger);
-      color: #fff;
-    }
-    .area-count.all-done {
-      background: var(--ok-bg);
-      color: #166534;
-    }
-    .area-toggle {
-      font-size: 1rem;
-      font-weight: 700;
-      width: 18px;
-      text-align: center;
-    }
-    .area-body {
-      padding: 8px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-top: 1px solid var(--border);
-    }
+    .area-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: #f8fafc; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--primary); text-align: left; }
+    .area-header.overdue-header { background: #fef2f2; color: var(--danger); }
+    .area-header-right { display: flex; align-items: center; gap: 8px; }
+    .area-count { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #1e293b; }
+    .area-count.has-pending { background: var(--danger); color: #fff; }
+    .area-count.all-done { background: var(--ok-bg); color: #166534; }
+    .area-toggle { font-size: 1rem; font-weight: 700; width: 18px; text-align: center; }
+    .area-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); }
     .area-body.collapsed { display: none; }
 
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
     .task-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     .task-item.overdue { border-color: #fecaca; background: #fef2f2; }
     .task-item.done { background: #f0fdf4; border-color: #bbf7d0; }
     .task-name { font-weight: 600; font-size: 0.92rem; word-break: break-word; }
     .task-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+    .dilacion-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
     .btn-ok { padding: 7px 12px; border-radius: 8px; border: none; background: var(--ok); color: #fff; font-weight: 600; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
     .btn-ok:disabled { background: #9ca3af; cursor: not-allowed; }
     .pill-done { padding: 5px 10px; border-radius: 999px; background: var(--ok-bg); color: #166534; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
-    .form-group { margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin: 10px 0 14px; }
     .hidden { display: none; }
     .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; text-align: center; display: none; }
@@ -122,15 +81,16 @@
   <div class="app">
     <div class="header">
       <h1>Actividad Diaria</h1>
-      <p>Control de pendientes por área y registro en Base</p>
+      <p>Control de pendientes por área e ingreso diario (Varios)</p>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" id="tabPendBtn">Pendientes <span class="badge hidden" id="badgePend">0</span></button>
+      <button class="tab-btn" id="tabVariosBtn">Ingreso diario <span class="badge hidden" id="badgeVarios">0</span></button>
       <button class="tab-btn" id="tabAjustesBtn">Ajustes</button>
     </div>
 
-    <!-- PENDIENTES AGRUPADOS POR ÁREA -->
+    <!-- PESTAÑA 1: PENDIENTES AGRUPADOS POR ÁREA -->
     <div id="viewPend" class="card">
       <div class="toolbar">
         <div class="grow">
@@ -156,7 +116,38 @@
       <div id="msgPend" class="msg"></div>
     </div>
 
-    <!-- AJUSTES / REINICIO -->
+    <!-- PESTAÑA 2: INGRESO DIARIO (PESTAÑA VARIOS) -->
+    <div id="viewVarios" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--primary);font-size:1rem;">Nuevo pendiente (Varios)</h3>
+        <form id="variosForm">
+          <div class="form-group">
+            <label for="varioArea">AREA</label>
+            <select id="varioArea" required>
+              <option value="">Cargando áreas...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="varioTarea">TAREA PENDIENTE</label>
+            <textarea id="varioTarea" rows="2" placeholder="Describe la solicitud o tarea pendiente..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-full" id="btnAddVario">Agregar pendiente</button>
+        </form>
+        <div id="msgVario" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title primary" style="margin-top:0;">
+          <span>Pendientes en Varios</span>
+          <span id="countVarios">0</span>
+        </div>
+        <div id="listaVarios" class="task-list">
+          <div class="empty">Cargando pendientes de Varios...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 3: AJUSTES / REINICIO -->
     <div id="viewAjustes" class="card hidden">
       <h3 style="margin:0 0 8px;color:var(--primary);">Reiniciar Base desde día cero</h3>
       <p style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);">
@@ -180,6 +171,7 @@
 
     const tabs = [
       ['tabPendBtn', 'viewPend'],
+      ['tabVariosBtn', 'viewVarios'],
       ['tabAjustesBtn', 'viewAjustes']
     ];
     tabs.forEach(([btnId, viewId]) => {
@@ -188,6 +180,7 @@
           document.getElementById(b).classList.toggle('active', b === btnId);
           document.getElementById(v).classList.toggle('hidden', v !== viewId);
         });
+        if (btnId === 'tabVariosBtn') cargarVarios();
       });
     });
 
@@ -228,19 +221,15 @@
       return div;
     }
 
-    // Agrupa tareas por su ÁREA y crea un desplegable (acordeón) por cada una
     function renderGruposPorArea(container, items, isOverdue) {
       container.innerHTML = '';
       const grupos = {};
-
       items.forEach(item => {
         const area = (item.area || 'SIN ÁREA').toUpperCase();
         if (!grupos[area]) grupos[area] = [];
         grupos[area].push(item);
       });
-
-      const areasOrdenadas = Object.keys(grupos).sort();
-      areasOrdenadas.forEach((area, idx) => {
+      Object.keys(grupos).sort().forEach((area, idx) => {
         const lista = grupos[area];
         const pendCount = lista.filter(i => !i.completado).length;
 
@@ -338,6 +327,125 @@
       }
     }
 
+    // CARGAR ÁREAS PARA INGRESO DIARIO
+    async function cargarAreasVarios() {
+      const sel = document.getElementById('varioArea');
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getCatalogos`);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          sel.innerHTML = '<option value="">Selecciona un área</option>';
+          Object.keys(json.catalogos).sort().forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a;
+            opt.textContent = a;
+            sel.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        sel.innerHTML = '<option value="">Error al cargar áreas</option>';
+      }
+    }
+
+    // CARGAR PENDIENTES DE LA PESTAÑA VARIOS
+    async function cargarVarios() {
+      const cont = document.getElementById('listaVarios');
+      cont.innerHTML = '<div class="empty">Cargando pendientes...</div>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getVarios`);
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+
+        const lista = json.pendientes || [];
+        document.getElementById('countVarios').textContent = lista.length;
+        const badge = document.getElementById('badgeVarios');
+        if (lista.length > 0) {
+          badge.textContent = lista.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        cont.innerHTML = '';
+        if (!lista.length) {
+          cont.innerHTML = '<div class="empty">No hay pendientes en Varios.</div>';
+          return;
+        }
+
+        lista.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'task-item';
+          div.innerHTML = `
+            <div>
+              <div class="task-name">${item.tarea}</div>
+              <div class="task-meta">${item.area} · Ingreso: ${item.fechaTexto}</div>
+              <span class="dilacion-pill">⏱ Dilación: ${item.dilacion}</span>
+            </div>
+          `;
+          const btn = document.createElement('button');
+          btn.className = 'btn-ok';
+          btn.textContent = '✓ OK';
+          btn.addEventListener('click', () => completarVario(item.id, btn));
+          div.appendChild(btn);
+          cont.appendChild(div);
+        });
+      } catch (err) {
+        cont.innerHTML = '<div class="empty">Error al cargar Varios.</div>';
+      }
+    }
+
+    async function completarVario(id, btn) {
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'okVario', id })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showMsg(document.getElementById('msgVario'), json.message, 'success');
+          await cargarVarios();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgVario'), 'Error: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = '✓ OK';
+      }
+    }
+
+    document.getElementById('variosForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnAddVario');
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'addVario',
+            area: document.getElementById('varioArea').value,
+            tarea: document.getElementById('varioTarea').value.trim()
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showMsg(document.getElementById('msgVario'), json.message, 'success');
+          document.getElementById('varioTarea').value = '';
+          await cargarVarios();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgVario'), 'Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.getElementById('btnResetBase').addEventListener('click', async () => {
       const fCorte = nuevaFechaInicio.value;
       const ok = confirm(`¿Seguro que deseas vaciar la pestaña Base y fijar el día cero en ${fCorte}?`);
@@ -374,6 +482,8 @@
     fechaConsulta.addEventListener('change', cargarPendientes);
 
     cargarPendientes();
+    cargarAreasVarios();
+    cargarVarios();
   </script>
 </body>
 </html>
