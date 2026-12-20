@@ -41,16 +41,73 @@
     .btn-full { width: 100%; padding: 12px; margin-top: 6px; }
     .btn-danger { background: var(--danger); }
     .btn-danger:hover:not(:disabled) { background: #991b1b; }
-    .section-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin: 12px 0 8px; display: flex; justify-content: space-between; }
+    .section-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
     .section-title.danger { color: var(--danger); }
     .section-title.primary { color: var(--primary); }
-    .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Desplegables (Acordeón) por área */
+    .area-group { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #fff; }
+    .area-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: left;
+    }
+    .area-header.overdue-header {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+    .area-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .area-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .area-count.has-pending {
+      background: var(--danger);
+      color: #fff;
+    }
+    .area-count.all-done {
+      background: var(--ok-bg);
+      color: #166534;
+    }
+    .area-toggle {
+      font-size: 1rem;
+      font-weight: 700;
+      width: 18px;
+      text-align: center;
+    }
+    .area-body {
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .area-body.collapsed { display: none; }
+
     .task-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     .task-item.overdue { border-color: #fecaca; background: #fef2f2; }
     .task-item.done { background: #f0fdf4; border-color: #bbf7d0; }
     .task-name { font-weight: 600; font-size: 0.92rem; word-break: break-word; }
     .task-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
     .btn-ok { padding: 7px 12px; border-radius: 8px; border: none; background: var(--ok); color: #fff; font-weight: 600; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    .btn-ok:disabled { background: #9ca3af; cursor: not-allowed; }
     .pill-done { padding: 5px 10px; border-radius: 999px; background: var(--ok-bg); color: #166534; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
     .form-group { margin-bottom: 14px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin: 10px 0 14px; }
@@ -65,16 +122,15 @@
   <div class="app">
     <div class="header">
       <h1>Actividad Diaria</h1>
-      <p>Control de pendientes, registro en Base y reinicio</p>
+      <p>Control de pendientes por área y registro en Base</p>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" id="tabPendBtn">Pendientes <span class="badge hidden" id="badgePend">0</span></button>
-      <button class="tab-btn" id="tabManualBtn">Manual</button>
       <button class="tab-btn" id="tabAjustesBtn">Ajustes</button>
     </div>
 
-    <!-- PENDIENTES -->
+    <!-- PENDIENTES AGRUPADOS POR ÁREA -->
     <div id="viewPend" class="card">
       <div class="toolbar">
         <div class="grow">
@@ -85,32 +141,19 @@
       </div>
 
       <div id="bloqueAtrasados" class="hidden">
-        <div class="section-title danger"><span>Atrasados (días anteriores)</span><span id="countAtrasados">0</span></div>
-        <div id="listaAtrasados" class="task-list"></div>
+        <div class="section-title danger">
+          <span>Atrasados (días anteriores)</span>
+          <span id="countAtrasados">0</span>
+        </div>
+        <div id="listaAtrasados"></div>
       </div>
 
-      <div class="section-title primary"><span>Tareas del día</span><span id="countHoy">0</span></div>
-      <div id="listaHoy" class="task-list"><div class="empty">Cargando pendientes...</div></div>
+      <div class="section-title primary">
+        <span>Tareas del día</span>
+        <span id="countHoy">0</span>
+      </div>
+      <div id="listaHoy"><div class="empty">Cargando pendientes...</div></div>
       <div id="msgPend" class="msg"></div>
-    </div>
-
-    <!-- MANUAL -->
-    <div id="viewManual" class="card hidden">
-      <form id="actividadForm">
-        <div class="form-group"><label for="fecha">FECHA</label><input type="date" id="fecha" required /></div>
-        <div class="form-group"><label for="area">AREA</label><select id="area" required><option value="">Cargando áreas...</option></select></div>
-        <div class="form-group"><label for="trabajo">TRABAJO</label><select id="trabajo" required disabled><option value="">Primero selecciona un área</option></select></div>
-        <div class="form-group">
-          <label for="estado">ESTADO</label>
-          <select id="estado" required>
-            <option value="COMPLETADO">COMPLETADO</option>
-            <option value="EN PROCESO">EN PROCESO</option>
-            <option value="PENDIENTE">PENDIENTE</option>
-          </select>
-        </div>
-        <button type="submit" class="btn btn-full" id="btnGuardar">Guardar Actividad</button>
-      </form>
-      <div id="msgManual" class="msg"></div>
     </div>
 
     <!-- AJUSTES / REINICIO -->
@@ -134,11 +177,9 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTCAGe-CQMClidYrqno9-4lFKud3hPYHptrMfD3tlPFRrr5g9qwPZ9Mc5fHiHIrzNEAQ/exec';
-    let catalogos = {};
 
     const tabs = [
       ['tabPendBtn', 'viewPend'],
-      ['tabManualBtn', 'viewManual'],
       ['tabAjustesBtn', 'viewAjustes']
     ];
     tabs.forEach(([btnId, viewId]) => {
@@ -156,10 +197,8 @@
     }
 
     const fechaConsulta    = document.getElementById('fechaConsulta');
-    const fechaInput       = document.getElementById('fecha');
     const nuevaFechaInicio = document.getElementById('nuevaFechaInicio');
     fechaConsulta.value = hoyLocal();
-    fechaInput.value = hoyLocal();
     nuevaFechaInicio.value = hoyLocal();
 
     function showMsg(el, text, type) {
@@ -174,7 +213,7 @@
       div.innerHTML = `
         <div>
           <div class="task-name">${item.trabajo}</div>
-          <div class="task-meta">${item.area} · ${item.fecha} · ${item.estado}</div>
+          <div class="task-meta">${item.fecha} · ${item.estado}</div>
         </div>
       `;
       if (item.completado) {
@@ -187,6 +226,55 @@
         div.appendChild(btn);
       }
       return div;
+    }
+
+    // Agrupa tareas por su ÁREA y crea un desplegable (acordeón) por cada una
+    function renderGruposPorArea(container, items, isOverdue) {
+      container.innerHTML = '';
+      const grupos = {};
+
+      items.forEach(item => {
+        const area = (item.area || 'SIN ÁREA').toUpperCase();
+        if (!grupos[area]) grupos[area] = [];
+        grupos[area].push(item);
+      });
+
+      const areasOrdenadas = Object.keys(grupos).sort();
+      areasOrdenadas.forEach((area, idx) => {
+        const lista = grupos[area];
+        const pendCount = lista.filter(i => !i.completado).length;
+
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'area-group';
+
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = `area-header ${isOverdue ? 'overdue-header' : ''}`;
+
+        const badgeClass = pendCount > 0 ? 'has-pending' : 'all-done';
+        const badgeText  = pendCount > 0 ? `${pendCount} pend.` : `Todo OK (${lista.length})`;
+
+        header.innerHTML = `
+          <span>${area}</span>
+          <span class="area-header-right">
+            <span class="area-count ${badgeClass}">${badgeText}</span>
+            <span class="area-toggle">${idx === 0 ? '−' : '+'}</span>
+          </span>
+        `;
+
+        const body = document.createElement('div');
+        body.className = `area-body ${idx === 0 ? '' : 'collapsed'}`;
+        lista.forEach(item => body.appendChild(crearItemHTML(item, isOverdue)));
+
+        header.addEventListener('click', () => {
+          const collapsed = body.classList.toggle('collapsed');
+          header.querySelector('.area-toggle').textContent = collapsed ? '+' : '−';
+        });
+
+        groupDiv.appendChild(header);
+        groupDiv.appendChild(body);
+        container.appendChild(groupDiv);
+      });
     }
 
     async function cargarPendientes() {
@@ -207,21 +295,20 @@
 
         const bloqueAtr = document.getElementById('bloqueAtrasados');
         const listaAtr  = document.getElementById('listaAtrasados');
-        listaAtr.innerHTML = '';
         if (json.atrasados.length > 0) {
           bloqueAtr.classList.remove('hidden');
           document.getElementById('countAtrasados').textContent = json.atrasados.length;
-          json.atrasados.forEach(i => listaAtr.appendChild(crearItemHTML(i, true)));
+          renderGruposPorArea(listaAtr, json.atrasados, true);
         } else {
           bloqueAtr.classList.add('hidden');
+          listaAtr.innerHTML = '';
         }
 
-        listaHoy.innerHTML = '';
         document.getElementById('countHoy').textContent = json.hoy.length;
         if (!json.hoy.length) {
           listaHoy.innerHTML = '<div class="empty">No hay tareas programadas para esta fecha.</div>';
         } else {
-          json.hoy.forEach(i => listaHoy.appendChild(crearItemHTML(i, false)));
+          renderGruposPorArea(listaHoy, json.hoy, false);
         }
       } catch (err) {
         listaHoy.innerHTML = '<div class="empty">Error al consultar pendientes.</div>';
@@ -250,75 +337,6 @@
         btn.textContent = '✓ OK';
       }
     }
-
-    async function cargarCatalogos() {
-      const areaSelect = document.getElementById('area');
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=getCatalogos`);
-        const json = await res.json();
-        if (json.status === 'ok') {
-          catalogos = json.catalogos;
-          areaSelect.innerHTML = '<option value="">Selecciona un área</option>';
-          Object.keys(catalogos).forEach(a => {
-            const opt = document.createElement('option');
-            opt.value = a;
-            opt.textContent = a;
-            areaSelect.appendChild(opt);
-          });
-        }
-      } catch (err) {
-        areaSelect.innerHTML = '<option value="">Error al cargar</option>';
-      }
-    }
-
-    document.getElementById('area').addEventListener('change', (e) => {
-      const tSel = document.getElementById('trabajo');
-      const a = e.target.value;
-      tSel.innerHTML = '';
-      if (!a || !catalogos[a]) {
-        tSel.disabled = true;
-        tSel.innerHTML = '<option value="">Primero selecciona un área</option>';
-        return;
-      }
-      tSel.disabled = false;
-      tSel.innerHTML = '<option value="">Selecciona un trabajo</option>';
-      catalogos[a].forEach(t => {
-        const opt = document.createElement('option');
-        opt.value = t;
-        opt.textContent = t;
-        tSel.appendChild(opt);
-      });
-    });
-
-    document.getElementById('actividadForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('btnGuardar');
-      btn.disabled = true;
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            fecha: fechaInput.value,
-            area: document.getElementById('area').value,
-            trabajo: document.getElementById('trabajo').value,
-            estado: document.getElementById('estado').value
-          })
-        });
-        const json = await res.json();
-        if (json.status === 'ok') {
-          showMsg(document.getElementById('msgManual'), '¡Guardado en Base!', 'success');
-          document.getElementById('trabajo').value = '';
-          cargarPendientes();
-        } else {
-          throw new Error(json.message);
-        }
-      } catch (err) {
-        showMsg(document.getElementById('msgManual'), 'Error: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    });
 
     document.getElementById('btnResetBase').addEventListener('click', async () => {
       const fCorte = nuevaFechaInicio.value;
@@ -356,7 +374,6 @@
     fechaConsulta.addEventListener('change', cargarPendientes);
 
     cargarPendientes();
-    cargarCatalogos();
   </script>
 </body>
 </html>
