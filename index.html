@@ -11,7 +11,7 @@
       --primary: #0f4c81;
       --primary-hover: #0a365c;
       --bg: #0b1626;
-      --card: rgba(255, 255, 255, 0.88);
+      --card: rgba(255, 255, 255, 0.90);
       --text: #1f2937;
       --muted: #4b5563;
       --border: rgba(255, 255, 255, 0.55);
@@ -36,26 +36,65 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-    /* Fondo anime fijo con contraste adaptado a los tonos azul/naranja/dorado */
+
+    /* Fondo sutil para móvil o pantallas angostas */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(8, 17, 32, 0.58) 0%, rgba(15, 32, 58, 0.42) 50%, rgba(10, 18, 34, 0.72) 100%),
-        url("./fondo-anime.jpg") center top / cover no-repeat;
-      filter: blur(1.5px) saturate(1.12);
+        linear-gradient(180deg, rgba(8, 17, 32, 0.65) 0%, rgba(15, 32, 58, 0.55) 50%, rgba(10, 18, 34, 0.80) 100%),
+        url("./fondo-anime.jpg?v=3") center top / cover no-repeat;
+      filter: blur(2px) brightness(0.75);
       transform: scale(1.04);
       pointer-events: none;
-      z-index: -1;
+      z-index: -2;
     }
+
+    /* Paneles laterales del ninja (visibles en laptop/PC) */
+    .side-art {
+      display: none;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: calc((100vw - 560px) / 2);
+      background-image: url("./fondo-anime.jpg?v=3");
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.92;
+    }
+    .side-art.left {
+      left: 0;
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
+    }
+    .side-art.right {
+      right: 0;
+      transform: scaleX(-1); /* efecto espejo para que miren hacia el formulario */
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
+    }
+    @media (min-width: 960px) {
+      .side-art {
+        display: block;
+      }
+      body::before {
+        background: linear-gradient(180deg, #0b1626 0%, #10243d 100%);
+        filter: none;
+        transform: none;
+      }
+    }
+
     .app { width: 100%; max-width: 560px; position: relative; z-index: 1; }
     .header {
       margin-bottom: 14px;
       padding: 12px 16px;
       border-radius: 14px;
-      background: rgba(10, 20, 38, 0.58);
-      border: 1px solid rgba(255, 166, 77, 0.35);
+      background: rgba(10, 20, 38, 0.72);
+      border: 1px solid rgba(255, 166, 77, 0.45);
       backdrop-filter: blur(8px);
     }
     .header h1 {
@@ -75,7 +114,7 @@
       flex: 1;
       padding: 10px 8px;
       border: 1px solid rgba(255, 255, 255, 0.45);
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(8px);
       color: var(--text);
       border-radius: 10px;
@@ -94,7 +133,7 @@
       backdrop-filter: blur(10px);
       border-radius: 12px;
       padding: 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       border: 1px solid var(--border);
       margin-bottom: 14px;
     }
@@ -137,7 +176,7 @@
       border-radius: 10px;
       margin-bottom: 10px;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
     }
     .area-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: rgba(248, 250, 252, 0.95); border: none; cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--primary); text-align: left; }
     .area-header.overdue-header { background: rgba(254, 242, 242, 0.95); color: var(--danger); }
@@ -158,7 +197,7 @@
       padding: 10px 12px;
       border: 1px solid rgba(229, 231, 235, 0.9);
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
     }
     .task-item.overdue { border-color: #fecaca; background: rgba(254, 242, 242, 0.96); }
     .task-item.done { background: rgba(240, 253, 244, 0.96); border-color: #bbf7d0; }
@@ -169,8 +208,21 @@
     .dilacion-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
     .prog-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--info-bg); color: var(--info); }
     .rem-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
-    .btn-ok { padding: 7px 12px; border-radius: 8px; border: none; background: var(--ok); color: #fff; font-weight: 600; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
-    .btn-ok:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-pendiente {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #d97706;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .btn-pendiente:hover:not(:disabled) { background: #b45309; }
+    .btn-pendiente:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-pendiente.is-realizado { background: var(--ok); }
     .pill-done { padding: 5px 10px; border-radius: 999px; background: var(--ok-bg); color: #166534; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
     .form-group { margin-bottom: 12px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin: 10px 0 14px; }
@@ -183,6 +235,10 @@
   </style>
 </head>
 <body>
+  <!-- Imágenes laterales del ninja en pantallas de escritorio -->
+  <div class="side-art left" aria-hidden="true"></div>
+  <div class="side-art right" aria-hidden="true"></div>
+
   <div class="app">
     <div class="header">
       <h1>Actividad Diaria</h1>
@@ -356,12 +412,12 @@
         </div>
       `;
       if (item.completado) {
-        div.innerHTML += `<span class="pill-done">✓ Hecho</span>`;
+        div.innerHTML += `<span class="pill-done">REALIZADO</span>`;
       } else {
         const btn = document.createElement('button');
-        btn.className = 'btn-ok';
-        btn.textContent = '✓ OK';
-        btn.addEventListener('click', () => marcarCompletado(item, btn));
+        btn.className = 'btn-pendiente';
+        btn.textContent = 'PENDIENTE';
+        btn.addEventListener('click', () => marcarRealizado(item, btn));
         div.appendChild(btn);
       }
       return div;
@@ -390,7 +446,7 @@
         const badgeClass = pendCount > 0 ? 'has-pending' : (remCount > 0 ? '' : 'all-done');
         const badgeText  = pendCount > 0
           ? `${pendCount} pend.`
-          : (remCount > 0 ? `${remCount} rec.` : `Todo OK (${lista.length})`);
+          : (remCount > 0 ? `${remCount} rec.` : `REALIZADO (${lista.length})`);
 
         header.innerHTML = `
           <span>${area}</span>
@@ -469,18 +525,20 @@
       }
     }
 
-    async function marcarCompletado(item, btn) {
+    async function marcarRealizado(item, btn) {
       btn.disabled = true;
-      btn.textContent = '...';
+      btn.textContent = 'Guardando...';
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ fecha: item.fecha, area: item.area, trabajo: item.trabajo, estado: 'COMPLETADO' })
+          body: JSON.stringify({ fecha: item.fecha, area: item.area, trabajo: item.trabajo, estado: 'REALIZADO' })
         });
         const json = await res.json();
         if (json.status === 'ok') {
-          showMsg(document.getElementById('msgPend'), `✓ "${item.trabajo}" guardado en Base.`, 'success');
+          btn.textContent = 'REALIZADO';
+          btn.classList.add('is-realizado');
+          showMsg(document.getElementById('msgPend'), `✓ "${item.trabajo}" marcado como REALIZADO.`, 'success');
           await cargarPendientes();
         } else {
           throw new Error(json.message);
@@ -488,7 +546,7 @@
       } catch (err) {
         showMsg(document.getElementById('msgPend'), 'Error al marcar: ' + err.message, 'error');
         btn.disabled = false;
-        btn.textContent = '✓ OK';
+        btn.textContent = 'PENDIENTE';
       }
     }
 
@@ -526,8 +584,8 @@
         </div>
       `;
       const btn = document.createElement('button');
-      btn.className = 'btn-ok';
-      btn.textContent = '✓ OK';
+      btn.className = 'btn-pendiente';
+      btn.textContent = 'PENDIENTE';
       btn.addEventListener('click', () => completarVario(item.id, btn));
       div.appendChild(btn);
       return div;
@@ -579,7 +637,7 @@
 
     async function completarVario(id, btn) {
       btn.disabled = true;
-      btn.textContent = '...';
+      btn.textContent = 'Guardando...';
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
@@ -588,6 +646,8 @@
         });
         const json = await res.json();
         if (json.status === 'ok') {
+          btn.textContent = 'REALIZADO';
+          btn.classList.add('is-realizado');
           showMsg(document.getElementById('msgVario'), json.message, 'success');
           await cargarVarios();
         } else {
@@ -596,7 +656,7 @@
       } catch (err) {
         showMsg(document.getElementById('msgVario'), 'Error: ' + err.message, 'error');
         btn.disabled = false;
-        btn.textContent = '✓ OK';
+        btn.textContent = 'PENDIENTE';
       }
     }
 
