@@ -11,7 +11,7 @@
       --primary: #0f4c81;
       --primary-hover: #0a365c;
       --bg: #0b1626;
-      --card: rgba(255, 255, 255, 0.90);
+      --card: rgba(255, 255, 255, 0.92);
       --text: #1f2937;
       --muted: #4b5563;
       --border: rgba(255, 255, 255, 0.55);
@@ -37,28 +37,26 @@
       overflow-x: hidden;
     }
 
-    /* Fondo sutil para móvil o pantallas angostas */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       background:
         linear-gradient(180deg, rgba(8, 17, 32, 0.65) 0%, rgba(15, 32, 58, 0.55) 50%, rgba(10, 18, 34, 0.80) 100%),
-        url("./fondo-anime.jpg?v=3") center top / cover no-repeat;
+        url("./fondo-anime.jpg?v=5") center top / cover no-repeat;
       filter: blur(2px) brightness(0.75);
       transform: scale(1.04);
       pointer-events: none;
       z-index: -2;
     }
 
-    /* Paneles laterales del ninja (visibles en laptop/PC) */
     .side-art {
       display: none;
       position: fixed;
       top: 0;
       bottom: 0;
       width: calc((100vw - 560px) / 2);
-      background-image: url("./fondo-anime.jpg?v=3");
+      background-image: url("./fondo-anime.jpg?v=5");
       background-size: cover;
       background-position: center top;
       background-repeat: no-repeat;
@@ -73,14 +71,12 @@
     }
     .side-art.right {
       right: 0;
-      transform: scaleX(-1); /* efecto espejo para que miren hacia el formulario */
+      transform: scaleX(-1);
       -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
       mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
     }
     @media (min-width: 960px) {
-      .side-art {
-        display: block;
-      }
+      .side-art { display: block; }
       body::before {
         background: linear-gradient(180deg, #0b1626 0%, #10243d 100%);
         filter: none;
@@ -97,46 +93,52 @@
       border: 1px solid rgba(255, 166, 77, 0.45);
       backdrop-filter: blur(8px);
     }
-    .header h1 {
-      margin: 0;
-      font-size: 1.45rem;
-      color: #ffffff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-    }
-    .header p {
-      margin: 4px 0 0;
-      font-size: 0.88rem;
-      color: #fde68a;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
-    }
+    .header h1 { margin: 0; font-size: 1.45rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.65); }
+    .header p { margin: 4px 0 0; font-size: 0.88rem; color: #fde68a; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       flex: 1;
       padding: 10px 8px;
       border: 1px solid rgba(255, 255, 255, 0.45);
-      background: rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
       color: var(--text);
       border-radius: 10px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.83rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, #0f4c81 0%, #c2410c 160%);
       color: #fff;
       border-color: rgba(251, 191, 36, 0.7);
     }
-    .badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 0.72rem; background: #dc2626; color: #fff; }
+    .gear-icon { width: 15px; height: 15px; flex-shrink: 0; }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: #dc2626;
+      color: #fff;
+    }
+
     .card {
       background: var(--card);
       backdrop-filter: blur(10px);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 18px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
       border: 1px solid var(--border);
       margin-bottom: 14px;
     }
+
     .toolbar { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
     .toolbar .grow { flex: 1; }
     .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -151,107 +153,172 @@
       cursor: pointer;
     }
     .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
+
+    label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
     input[type="date"], input[type="datetime-local"], input[type="text"], select, textarea {
       width: 100%;
       padding: 9px 11px;
       font-size: 0.92rem;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
     }
-    .btn { padding: 10px 14px; font-size: 0.9rem; font-weight: 600; color: #fff; background: var(--primary); border: none; border-radius: 8px; cursor: pointer; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 130px; gap: 10px; }
+    @media (max-width: 440px) { .form-row-2 { grid-template-columns: 1fr; } }
+
+    .btn { padding: 10px 14px; font-size: 0.9rem; font-weight: 700; color: #fff; background: var(--primary); border: none; border-radius: 8px; cursor: pointer; }
     .btn:hover:not(:disabled) { background: var(--primary-hover); }
     .btn:disabled { background: #9ca3af; cursor: not-allowed; }
     .btn-full { width: 100%; padding: 12px; margin-top: 6px; }
     .btn-danger { background: var(--danger); }
     .btn-danger:hover:not(:disabled) { background: #991b1b; }
-    .section-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 14px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     .section-title.danger { color: var(--danger); }
     .section-title.primary { color: var(--primary); }
     .section-title.info { color: var(--info); }
 
-    .area-group {
-      border: 1px solid rgba(203, 213, 225, 0.85);
-      border-radius: 10px;
-      margin-bottom: 10px;
+    /* Secciones desplegables Urgentes / Normales */
+    .group-box {
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.72);
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.94);
+      margin-bottom: 12px;
     }
-    .area-header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: rgba(248, 250, 252, 0.95); border: none; cursor: pointer; font-size: 0.9rem; font-weight: 700; color: var(--primary); text-align: left; }
-    .area-header.overdue-header { background: rgba(254, 242, 242, 0.95); color: var(--danger); }
-    .area-header-right { display: flex; align-items: center; gap: 8px; }
-    .area-count { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e2e8f0; color: #1e293b; }
-    .area-count.has-pending { background: var(--danger); color: #fff; }
-    .area-count.all-done { background: var(--ok-bg); color: #166534; }
-    .area-toggle { font-size: 1rem; font-weight: 700; width: 18px; text-align: center; }
-    .area-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); }
-    .area-body.collapsed { display: none; }
+    .group-box.urgent-box { border-color: #fca5a5; }
+    .group-box.normal-box { border-color: #93c5fd; }
 
-    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .group-toggle {
+      width: 100%;
+      border: none;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      text-align: left;
+    }
+    .group-box.urgent-box .group-toggle {
+      background: linear-gradient(90deg, #fef2f2 0%, #fee2e2 100%);
+      color: var(--danger);
+    }
+    .group-box.normal-box .group-toggle {
+      background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+      color: var(--primary);
+    }
+    .group-left { display: flex; align-items: center; gap: 8px; }
+    .group-right { display: flex; align-items: center; gap: 8px; }
+    .group-count {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #fff;
+      color: #111827;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      transition: transform 0.2s ease;
+      font-size: 0.85rem;
+    }
+    .group-box.collapsed .chevron { transform: rotate(-90deg); }
+    .group-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .group-box.collapsed .group-body { display: none; }
+
+    /* Tarjetas de tareas */
     .task-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid rgba(229, 231, 235, 0.9);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.96);
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
-    .task-item.overdue { border-color: #fecaca; background: rgba(254, 242, 242, 0.96); }
-    .task-item.done { background: rgba(240, 253, 244, 0.96); border-color: #bbf7d0; }
-    .task-item.reminder { background: rgba(255, 251, 235, 0.96); border-color: #fde68a; }
-    .task-item.scheduled { background: rgba(248, 250, 252, 0.96); border-color: #bfdbfe; }
-    .task-name { font-weight: 600; font-size: 0.92rem; word-break: break-word; }
-    .task-meta { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
-    .dilacion-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
-    .prog-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--info-bg); color: var(--info); }
-    .rem-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; background: var(--warn-bg); color: var(--warn); }
+    .task-item.is-urgent { border-left: 4px solid var(--danger); }
+    .task-item.is-overdue { background: #fef2f2; border-color: #fecaca; }
+    .task-item.is-done { background: #f0fdf4; border-color: #bbf7d0; }
+    .task-item.is-reminder { background: #fffbeb; border-color: #fde68a; }
+    .task-item.is-scheduled { background: #eff6ff; border-color: #bfdbfe; }
+    .task-main { flex: 1; min-width: 0; }
+    .task-title { font-weight: 700; font-size: 0.92rem; color: #111827; word-break: break-word; }
+    .task-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+    .pill { display: inline-block; margin-top: 5px; margin-right: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .pill-urgent { background: var(--danger-bg); color: var(--danger); }
+    .pill-dilacion { background: var(--warn-bg); color: var(--warn); }
+    .pill-prog { background: var(--info-bg); color: var(--info); }
+    .pill-done { background: var(--ok-bg); color: #166534; }
+
     .btn-pendiente {
-      padding: 7px 12px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: none;
       background: #d97706;
       color: #fff;
-      font-weight: 600;
-      font-size: 0.8rem;
+      font-weight: 800;
+      font-size: 0.75rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease;
     }
-    .btn-pendiente:hover:not(:disabled) { background: #b45309; }
     .btn-pendiente:disabled { background: #9ca3af; cursor: not-allowed; }
     .btn-pendiente.is-realizado { background: var(--ok); }
-    .pill-done { padding: 5px 10px; border-radius: 999px; background: var(--ok-bg); color: #166534; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+
     .form-group { margin-bottom: 12px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin: 10px 0 14px; }
     .hidden { display: none; }
     .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; text-align: center; display: none; }
     .msg.success { display: block; background: var(--ok-bg); color: #166534; }
     .msg.error { display: block; background: var(--danger-bg); color: var(--danger); }
-    .empty { font-size: 0.86rem; color: var(--muted); padding: 10px; text-align: center; border: 1px dashed #cbd5e1; border-radius: 8px; background: rgba(255,255,255,0.75); }
+    .empty { font-size: 0.85rem; color: var(--muted); padding: 10px; text-align: center; }
     .hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
   </style>
 </head>
 <body>
-  <!-- Imágenes laterales del ninja en pantallas de escritorio -->
   <div class="side-art left" aria-hidden="true"></div>
   <div class="side-art right" aria-hidden="true"></div>
 
   <div class="app">
     <div class="header">
       <h1>Actividad Diaria</h1>
-      <p>Control de pendientes, recordatorios por rango e ingreso diario (Varios)</p>
+      <p>Control de tarea diaria, tareas urgentes/normales e ingreso (Varios)</p>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabPendBtn">Pendientes <span class="badge hidden" id="badgePend">0</span></button>
-      <button class="tab-btn" id="tabVariosBtn">Ingreso diario <span class="badge hidden" id="badgeVarios">0</span></button>
-      <button class="tab-btn" id="tabAjustesBtn">Ajustes</button>
+      <button class="tab-btn active" id="tabPendBtn">Tarea Diaria <span class="badge hidden" id="badgePend">0</span></button>
+      <button class="tab-btn" id="tabVariosBtn">Tareas <span class="badge hidden" id="badgeVarios">0</span></button>
+      <button class="tab-btn" id="tabAjustesBtn" aria-label="Ajustes">
+        <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Ajustes</span>
+      </button>
     </div>
 
-    <!-- PESTAÑA 1: PENDIENTES AGRUPADOS POR ÁREA -->
+    <!-- PESTAÑA 1: TAREA DIARIA -->
     <div id="viewPend" class="card">
       <div class="toolbar">
         <div class="grow">
@@ -279,30 +346,42 @@
         <span>Tareas del día</span>
         <span id="countHoy">0</span>
       </div>
-      <div id="listaHoy"><div class="empty">Cargando pendientes...</div></div>
+      <div id="listaHoy"><div class="empty">Cargando tareas...</div></div>
       <div id="msgPend" class="msg"></div>
     </div>
 
-    <!-- PESTAÑA 2: INGRESO DIARIO (PESTAÑA VARIOS) -->
+    <!-- PESTAÑA 2: TAREAS (VARIOS) -->
     <div id="viewVarios" class="hidden">
       <div class="card">
         <h3 style="margin:0 0 10px;color:var(--primary);font-size:1rem;">Nuevo pendiente (Varios)</h3>
         <form id="variosForm">
-          <div class="form-group">
-            <label for="varioArea">AREA</label>
-            <select id="varioArea" required>
-              <option value="">Cargando áreas...</option>
-            </select>
+          <div class="form-row-2 form-group">
+            <div>
+              <label for="varioArea">AREA</label>
+              <select id="varioArea" required>
+                <option value="">Cargando áreas...</option>
+              </select>
+            </div>
+            <div>
+              <label for="varioUrgente">URGENTE</label>
+              <select id="varioUrgente">
+                <option value="NO" selected>NO</option>
+                <option value="SI">SI</option>
+              </select>
+            </div>
           </div>
+
           <div class="form-group">
             <label for="varioTarea">TAREA PENDIENTE</label>
             <textarea id="varioTarea" rows="2" placeholder="Describe la solicitud o tarea pendiente..." required></textarea>
           </div>
+
           <div class="form-group">
             <label for="varioFechaProg">PROGRAMAR INICIO (opcional)</label>
             <input type="datetime-local" id="varioFechaProg" />
             <div class="hint">Si la dejas vacía, inicia ahora. Si eliges fecha futura, la dilación recién correrá desde ese momento.</div>
           </div>
+
           <button type="submit" class="btn btn-full" id="btnAddVario">Agregar pendiente</button>
         </form>
         <div id="msgVario" class="msg"></div>
@@ -313,21 +392,46 @@
           <span>Pendientes activos en Varios</span>
           <span id="countVariosActivos">0</span>
         </div>
-        <div id="listaVariosActivos" class="task-list">
-          <div class="empty">Cargando pendientes de Varios...</div>
+
+        <!-- Desplegable URGENTES -->
+        <div class="group-box urgent-box" id="boxUrgentes">
+          <button type="button" class="group-toggle" data-target="boxUrgentes">
+            <span class="group-left">🔥 Tareas Urgentes</span>
+            <span class="group-right">
+              <span class="group-count" id="countUrgentes">0</span>
+              <span class="chevron">▾</span>
+            </span>
+          </button>
+          <div class="group-body" id="listaUrgentes">
+            <div class="empty">Sin tareas urgentes.</div>
+          </div>
         </div>
 
-        <div id="bloqueProgramados" class="hidden" style="margin-top:16px;">
+        <!-- Desplegable NORMALES -->
+        <div class="group-box normal-box" id="boxNormales">
+          <button type="button" class="group-toggle" data-target="boxNormales">
+            <span class="group-left">📋 Tareas Normales</span>
+            <span class="group-right">
+              <span class="group-count" id="countNormales">0</span>
+              <span class="chevron">▾</span>
+            </span>
+          </button>
+          <div class="group-body" id="listaNormales">
+            <div class="empty">Cargando pendientes...</div>
+          </div>
+        </div>
+
+        <div id="bloqueProgramados" class="hidden" style="margin-top:14px;">
           <div class="section-title info">
             <span>Programados (próximos)</span>
             <span id="countVariosProg">0</span>
           </div>
-          <div id="listaVariosProg" class="task-list"></div>
+          <div id="listaVariosProg"></div>
         </div>
       </div>
     </div>
 
-    <!-- PESTAÑA 3: AJUSTES / REINICIO -->
+    <!-- PESTAÑA 3: AJUSTES -->
     <div id="viewAjustes" class="card hidden">
       <h3 style="margin:0 0 8px;color:var(--primary);">Reiniciar Base desde día cero</h3>
       <p style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);">
@@ -348,9 +452,22 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTCAGe-CQMClidYrqno9-4lFKud3hPYHptrMfD3tlPFRrr5g9qwPZ9Mc5fHiHIrzNEAQ/exec';
+    const URGENTES_KEY = 'actividad_diaria_urgentes_v1';
 
     let cachePendientes = { atrasados: [], hoy: [], totalPendientes: 0 };
     let filtroActual = 'todos';
+
+    function getUrgentesMap() {
+      try { return JSON.parse(localStorage.getItem(URGENTES_KEY) || '{}'); }
+      catch (_) { return {}; }
+    }
+    function setUrgenteFlag(id, esUrgente) {
+      if (!id) return;
+      const map = getUrgentesMap();
+      if (esUrgente) map[id] = true;
+      else delete map[id];
+      localStorage.setItem(URGENTES_KEY, JSON.stringify(map));
+    }
 
     const tabs = [
       ['tabPendBtn', 'viewPend'],
@@ -364,6 +481,14 @@
           document.getElementById(v).classList.toggle('hidden', v !== viewId);
         });
         if (btnId === 'tabVariosBtn') cargarVarios();
+      });
+    });
+
+    // Desplegables Urgentes / Normales
+    document.querySelectorAll('.group-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const box = document.getElementById(btn.dataset.target);
+        if (box) box.classList.toggle('collapsed');
       });
     });
 
@@ -392,82 +517,33 @@
       setTimeout(() => { el.style.display = 'none'; }, 4000);
     }
 
-    function crearItemHTML(item, isOverdue) {
-      const div = document.createElement('div');
-      const cls = item.completado
-        ? 'done'
-        : (item.esRecordatorio ? 'reminder' : (isOverdue ? 'overdue' : ''));
-      div.className = `task-item ${cls}`;
-
-      const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
-      const extraBadge = item.esRecordatorio
-        ? `<span class="rem-pill">🔔 Recordatorio (${item.rangoTexto})</span>`
-        : '';
-
-      div.innerHTML = `
-        <div>
-          <div class="task-name">${item.trabajo}</div>
-          <div class="task-meta">${item.fecha} · ${item.estado}${rangoInfo}</div>
-          ${extraBadge}
-        </div>
-      `;
-      if (item.completado) {
-        div.innerHTML += `<span class="pill-done">REALIZADO</span>`;
-      } else {
-        const btn = document.createElement('button');
-        btn.className = 'btn-pendiente';
-        btn.textContent = 'PENDIENTE';
-        btn.addEventListener('click', () => marcarRealizado(item, btn));
-        div.appendChild(btn);
-      }
-      return div;
-    }
-
-    function renderGruposPorArea(container, items, isOverdue) {
+    function renderListaPendientes(container, items, isOverdue = false) {
       container.innerHTML = '';
-      const grupos = {};
+      if (!items.length) {
+        container.innerHTML = '<div class="empty">No hay tareas para este filtro.</div>';
+        return;
+      }
       items.forEach(item => {
-        const area = (item.area || 'SIN ÁREA').toUpperCase();
-        if (!grupos[area]) grupos[area] = [];
-        grupos[area].push(item);
-      });
-      Object.keys(grupos).sort().forEach((area, idx) => {
-        const lista = grupos[area];
-        const pendCount = lista.filter(i => !i.completado && !i.esRecordatorio).length;
-        const remCount  = lista.filter(i => !i.completado && i.esRecordatorio).length;
-
-        const groupDiv = document.createElement('div');
-        groupDiv.className = 'area-group';
-
-        const header = document.createElement('button');
-        header.type = 'button';
-        header.className = `area-header ${isOverdue ? 'overdue-header' : ''}`;
-
-        const badgeClass = pendCount > 0 ? 'has-pending' : (remCount > 0 ? '' : 'all-done');
-        const badgeText  = pendCount > 0
-          ? `${pendCount} pend.`
-          : (remCount > 0 ? `${remCount} rec.` : `REALIZADO (${lista.length})`);
-
-        header.innerHTML = `
-          <span>${area}</span>
-          <span class="area-header-right">
-            <span class="area-count ${badgeClass}">${badgeText}</span>
-            <span class="area-toggle">${idx === 0 ? '−' : '+'}</span>
-          </span>
+        const div = document.createElement('div');
+        div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
+        const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
+        const extraBadge = item.esRecordatorio
+          ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
+          : '';
+        div.innerHTML = `
+          <div class="task-main">
+            <div class="task-title">${item.trabajo}</div>
+            <div class="task-meta">${item.area} · ${item.fecha} · ${item.estado}${rangoInfo}</div>
+            ${extraBadge}
+          </div>
         `;
-
-        const body = document.createElement('div');
-        body.className = `area-body ${idx === 0 ? '' : 'collapsed'}`;
-        lista.forEach(item => body.appendChild(crearItemHTML(item, isOverdue)));
-
-        header.addEventListener('click', () => {
-          const collapsed = body.classList.toggle('collapsed');
-          header.querySelector('.area-toggle').textContent = collapsed ? '+' : '−';
-        });
-
-        groupDiv.appendChild(header);
-        groupDiv.appendChild(body);
-        container.appendChild(groupDiv);
+        const btn = document.createElement('button');
+        btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
+        btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
+        btn.disabled = item.completado;
+        if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
+        div.appendChild(btn);
+        container.appendChild(div);
       });
     }
 
@@ -478,39 +554,31 @@
 
       const atr = filtroActual === 'recordatorios' ? [] : (cachePendientes.atrasados || []);
       let hoy = cachePendientes.hoy || [];
-      if (filtroActual === 'criticos') {
-        hoy = hoy.filter(x => !x.esRecordatorio);
-      } else if (filtroActual === 'recordatorios') {
-        hoy = hoy.filter(x => x.esRecordatorio);
-      }
+      if (filtroActual === 'criticos') hoy = hoy.filter(x => !x.esRecordatorio);
+      else if (filtroActual === 'recordatorios') hoy = hoy.filter(x => x.esRecordatorio);
 
       if (atr.length > 0) {
         bloqueAtr.classList.remove('hidden');
         document.getElementById('countAtrasados').textContent = atr.length;
-        renderGruposPorArea(listaAtr, atr, true);
+        renderListaPendientes(listaAtr, atr, true);
       } else {
         bloqueAtr.classList.add('hidden');
         listaAtr.innerHTML = '';
       }
 
       document.getElementById('countHoy').textContent = hoy.length;
-      if (!hoy.length) {
-        listaHoy.innerHTML = '<div class="empty">No hay elementos para este filtro en la fecha seleccionada.</div>';
-      } else {
-        renderGruposPorArea(listaHoy, hoy, false);
-      }
+      renderListaPendientes(listaHoy, hoy, false);
     }
 
     async function cargarPendientes() {
       const listaHoy = document.getElementById('listaHoy');
-      listaHoy.innerHTML = '<div class="empty">Cargando pendientes...</div>';
+      listaHoy.innerHTML = '<div class="empty">Cargando tareas...</div>';
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getPendientes&fecha=${encodeURIComponent(fechaConsulta.value)}`);
         const json = await res.json();
         if (json.status !== 'ok') throw new Error(json.message);
 
         cachePendientes = json;
-
         const badge = document.getElementById('badgePend');
         if (json.totalPendientes > 0) {
           badge.textContent = json.totalPendientes;
@@ -518,10 +586,9 @@
         } else {
           badge.classList.add('hidden');
         }
-
         renderPendientes();
       } catch (err) {
-        listaHoy.innerHTML = '<div class="empty">Error al consultar pendientes.</div>';
+        listaHoy.innerHTML = '<div class="empty">Error al consultar tareas.</div>';
       }
     }
 
@@ -569,18 +636,19 @@
       }
     }
 
-    function crearCardVario(item) {
+    function crearItemVario(item, esUrgente) {
       const div = document.createElement('div');
-      div.className = `task-item ${item.programado ? 'scheduled' : ''}`;
-      const pill = item.programado
-        ? `<span class="prog-pill">🗓 Inicia: ${item.fechaProgTexto}</span>`
-        : `<span class="dilacion-pill">⏱ Dilación: ${item.dilacion}</span>`;
+      div.className = `task-item ${esUrgente ? 'is-urgent' : ''} ${item.programado ? 'is-scheduled' : ''}`;
+      const statusBadge = item.programado
+        ? `<span class="pill pill-prog">🗓 Inicia: ${item.fechaProgTexto}</span>`
+        : `<span class="pill pill-dilacion">⏱ Dilación: ${item.dilacion}</span>`;
+      const urgentBadge = esUrgente ? `<span class="pill pill-urgent">🔥 URGENTE</span>` : '';
 
       div.innerHTML = `
-        <div>
-          <div class="task-name">${item.tarea}</div>
+        <div class="task-main">
+          <div class="task-title">${item.tarea}</div>
           <div class="task-meta">${item.area} · Ingreso: ${item.fechaTexto}</div>
-          ${pill}
+          ${urgentBadge}${statusBadge}
         </div>
       `;
       const btn = document.createElement('button');
@@ -592,21 +660,32 @@
     }
 
     async function cargarVarios() {
-      const contAct  = document.getElementById('listaVariosActivos');
+      const contUrg  = document.getElementById('listaUrgentes');
+      const contNorm = document.getElementById('listaNormales');
       const contProg = document.getElementById('listaVariosProg');
       const blqProg  = document.getElementById('bloqueProgramados');
-      contAct.innerHTML = '<div class="empty">Cargando pendientes...</div>';
+      contNorm.innerHTML = '<div class="empty">Cargando pendientes...</div>';
 
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getVarios`);
         const json = await res.json();
         if (json.status !== 'ok') throw new Error(json.message);
 
-        const all = json.pendientes || [];
+        const urgMap = getUrgentesMap();
+        const all = (json.pendientes || []).map(x => ({
+          ...x,
+          esUrgente: String(x.urgente || '').toUpperCase() === 'SI' || Boolean(urgMap[x.id])
+        }));
+
         const activos = all.filter(x => !x.programado);
         const programados = all.filter(x => x.programado);
+        const urgentes = activos.filter(x => x.esUrgente);
+        const normales = activos.filter(x => !x.esUrgente);
 
         document.getElementById('countVariosActivos').textContent = activos.length;
+        document.getElementById('countUrgentes').textContent = urgentes.length;
+        document.getElementById('countNormales').textContent = normales.length;
+
         const badge = document.getElementById('badgeVarios');
         if (activos.length > 0) {
           badge.textContent = activos.length;
@@ -615,23 +694,25 @@
           badge.classList.add('hidden');
         }
 
-        contAct.innerHTML = '';
-        if (!activos.length) {
-          contAct.innerHTML = '<div class="empty">No hay pendientes activos en Varios.</div>';
-        } else {
-          activos.forEach(item => contAct.appendChild(crearCardVario(item)));
-        }
+        contUrg.innerHTML = '';
+        if (!urgentes.length) contUrg.innerHTML = '<div class="empty">Sin tareas urgentes.</div>';
+        else urgentes.forEach(item => contUrg.appendChild(crearItemVario(item, true)));
 
-        contProg.innerHTML = '';
+        contNorm.innerHTML = '';
+        if (!normales.length) contNorm.innerHTML = '<div class="empty">Sin tareas normales.</div>';
+        else normales.forEach(item => contNorm.appendChild(crearItemVario(item, false)));
+
         if (programados.length > 0) {
           blqProg.classList.remove('hidden');
           document.getElementById('countVariosProg').textContent = programados.length;
-          programados.forEach(item => contProg.appendChild(crearCardVario(item)));
+          contProg.innerHTML = '';
+          programados.forEach(item => contProg.appendChild(crearItemVario(item, item.esUrgente)));
         } else {
           blqProg.classList.add('hidden');
+          contProg.innerHTML = '';
         }
       } catch (err) {
-        contAct.innerHTML = '<div class="empty">Error al cargar Varios.</div>';
+        contNorm.innerHTML = '<div class="empty">Error al cargar Varios.</div>';
       }
     }
 
@@ -646,6 +727,7 @@
         });
         const json = await res.json();
         if (json.status === 'ok') {
+          setUrgenteFlag(id, false);
           btn.textContent = 'REALIZADO';
           btn.classList.add('is-realizado');
           showMsg(document.getElementById('msgVario'), json.message, 'success');
@@ -664,6 +746,7 @@
       e.preventDefault();
       const btn = document.getElementById('btnAddVario');
       btn.disabled = true;
+      const urgenteVal = document.getElementById('varioUrgente').value;
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
@@ -671,15 +754,18 @@
           body: JSON.stringify({
             action: 'addVario',
             area: document.getElementById('varioArea').value,
+            urgente: urgenteVal,
             tarea: document.getElementById('varioTarea').value.trim(),
             fechaProgramada: document.getElementById('varioFechaProg').value || ''
           })
         });
         const json = await res.json();
         if (json.status === 'ok') {
+          if (json.id && urgenteVal === 'SI') setUrgenteFlag(json.id, true);
           showMsg(document.getElementById('msgVario'), json.message, 'success');
           document.getElementById('varioTarea').value = '';
           document.getElementById('varioFechaProg').value = '';
+          document.getElementById('varioUrgente').value = 'NO';
           await cargarVarios();
         } else {
           throw new Error(json.message);
