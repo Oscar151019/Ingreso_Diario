@@ -155,7 +155,7 @@
     .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
-    input[type="date"], input[type="datetime-local"], input[type="text"], select, textarea {
+    input[type="date"], input[type="datetime-local"], input[type="time"], input[type="text"], select, textarea {
       width: 100%;
       padding: 9px 11px;
       font-size: 0.92rem;
@@ -187,7 +187,6 @@
     .section-title.primary { color: var(--primary); }
     .section-title.info { color: var(--info); }
 
-    /* Secciones desplegables Urgentes / Normales */
     .group-box {
       border-radius: 12px;
       border: 1px solid #cbd5e1;
@@ -245,7 +244,6 @@
     .group-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .group-box.collapsed .group-body { display: none; }
 
-    /* Tarjetas de tareas */
     .task-item {
       display: flex;
       align-items: center;
@@ -318,7 +316,6 @@
       </button>
     </div>
 
-    <!-- PESTAÑA 1: TAREA DIARIA -->
     <div id="viewPend" class="card">
       <div class="toolbar">
         <div class="grow">
@@ -350,7 +347,6 @@
       <div id="msgPend" class="msg"></div>
     </div>
 
-    <!-- PESTAÑA 2: TAREAS (VARIOS) -->
     <div id="viewVarios" class="hidden">
       <div class="card">
         <h3 style="margin:0 0 10px;color:var(--primary);font-size:1rem;">Nuevo pendiente (Varios)</h3>
@@ -376,11 +372,17 @@
             <textarea id="varioTarea" rows="2" placeholder="Describe la solicitud o tarea pendiente..." required></textarea>
           </div>
 
-          <div class="form-group">
-            <label for="varioFechaProg">PROGRAMAR INICIO (opcional)</label>
-            <input type="datetime-local" id="varioFechaProg" />
-            <div class="hint">Si la dejas vacía, inicia ahora. Si eliges fecha futura, la dilación recién correrá desde ese momento.</div>
+          <div class="form-row-2 form-group">
+            <div>
+              <label for="varioFechaProg">PROGRAMAR INICIO (opcional)</label>
+              <input type="datetime-local" id="varioFechaProg" />
+            </div>
+            <div>
+              <label for="varioHoraLimite">HORA LÍMITE (opc.)</label>
+              <input type="time" id="varioHoraLimite" />
+            </div>
           </div>
+          <div class="hint" style="margin-top:-6px;margin-bottom:10px;">Si dejas programación vacía, inicia ahora. Si eliges fecha futura, la dilación correrá desde ese momento.</div>
 
           <button type="submit" class="btn btn-full" id="btnAddVario">Agregar pendiente</button>
         </form>
@@ -393,7 +395,6 @@
           <span id="countVariosActivos">0</span>
         </div>
 
-        <!-- Desplegable URGENTES -->
         <div class="group-box urgent-box" id="boxUrgentes">
           <button type="button" class="group-toggle" data-target="boxUrgentes">
             <span class="group-left">🔥 Tareas Urgentes</span>
@@ -407,7 +408,6 @@
           </div>
         </div>
 
-        <!-- Desplegable NORMALES -->
         <div class="group-box normal-box" id="boxNormales">
           <button type="button" class="group-toggle" data-target="boxNormales">
             <span class="group-left">📋 Tareas Normales</span>
@@ -431,7 +431,6 @@
       </div>
     </div>
 
-    <!-- PESTAÑA 3: AJUSTES -->
     <div id="viewAjustes" class="card hidden">
       <h3 style="margin:0 0 8px;color:var(--primary);">Reiniciar Base desde día cero</h3>
       <p style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);">
@@ -484,7 +483,6 @@
       });
     });
 
-    // Desplegables Urgentes / Normales
     document.querySelectorAll('.group-toggle').forEach(btn => {
       btn.addEventListener('click', () => {
         const box = document.getElementById(btn.dataset.target);
@@ -527,13 +525,14 @@
         const div = document.createElement('div');
         div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
         const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
+        const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
         const extraBadge = item.esRecordatorio
           ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
           : '';
         div.innerHTML = `
           <div class="task-main">
             <div class="task-title">${item.trabajo}</div>
-            <div class="task-meta">${item.area} · ${item.fecha} · ${item.estado}${rangoInfo}</div>
+            <div class="task-meta">${item.area} · ${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
             ${extraBadge}
           </div>
         `;
@@ -643,11 +642,12 @@
         ? `<span class="pill pill-prog">🗓 Inicia: ${item.fechaProgTexto}</span>`
         : `<span class="pill pill-dilacion">⏱ Dilación: ${item.dilacion}</span>`;
       const urgentBadge = esUrgente ? `<span class="pill pill-urgent">🔥 URGENTE</span>` : '';
+      const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
 
       div.innerHTML = `
         <div class="task-main">
           <div class="task-title">${item.tarea}</div>
-          <div class="task-meta">${item.area} · Ingreso: ${item.fechaTexto}</div>
+          <div class="task-meta">${item.area} · Ingreso: ${item.fechaTexto}${horaInfo}</div>
           ${urgentBadge}${statusBadge}
         </div>
       `;
@@ -756,7 +756,8 @@
             area: document.getElementById('varioArea').value,
             urgente: urgenteVal,
             tarea: document.getElementById('varioTarea').value.trim(),
-            fechaProgramada: document.getElementById('varioFechaProg').value || ''
+            fechaProgramada: document.getElementById('varioFechaProg').value || '',
+            horaLimite: document.getElementById('varioHoraLimite').value || ''
           })
         });
         const json = await res.json();
@@ -765,6 +766,7 @@
           showMsg(document.getElementById('msgVario'), json.message, 'success');
           document.getElementById('varioTarea').value = '';
           document.getElementById('varioFechaProg').value = '';
+          document.getElementById('varioHoraLimite').value = '';
           document.getElementById('varioUrgente').value = 'NO';
           await cargarVarios();
         } else {
