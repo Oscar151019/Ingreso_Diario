@@ -187,6 +187,7 @@
     .section-title.primary { color: var(--primary); }
     .section-title.info { color: var(--info); }
 
+    /* Secciones desplegables Urgentes / Normales (sin agrupar por área) */
     .group-box {
       border-radius: 12px;
       border: 1px solid #cbd5e1;
@@ -244,16 +245,46 @@
     .group-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .group-box.collapsed .group-body { display: none; }
 
+    /* Grupos por ÁREA solo en Tarea Diaria */
+    .area-box {
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: rgba(248, 250, 252, 0.95);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .area-box:last-child { margin-bottom: 0; }
+    .area-toggle {
+      width: 100%;
+      border: none;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      text-align: left;
+    }
+    .area-toggle:hover { background: #e2e8f0; }
+    .area-box.collapsed .chevron { transform: rotate(-90deg); }
+    .area-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+    .area-box.collapsed .area-body { display: none; }
+
+    /* Tarjetas de tareas */
     .task-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
       background: #fff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
     .task-item.is-urgent { border-left: 4px solid var(--danger); }
     .task-item.is-overdue { background: #fef2f2; border-color: #fecaca; }
@@ -261,8 +292,8 @@
     .task-item.is-reminder { background: #fffbeb; border-color: #fde68a; }
     .task-item.is-scheduled { background: #eff6ff; border-color: #bfdbfe; }
     .task-main { flex: 1; min-width: 0; }
-    .task-title { font-weight: 700; font-size: 0.92rem; color: #111827; word-break: break-word; }
-    .task-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .task-title { font-weight: 700; font-size: 0.9rem; color: #111827; word-break: break-word; }
+    .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
 
     .pill { display: inline-block; margin-top: 5px; margin-right: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
     .pill-urgent { background: var(--danger-bg); color: var(--danger); }
@@ -301,7 +332,7 @@
   <div class="app">
     <div class="header">
       <h1>Actividad Diaria</h1>
-      <p>Control de tarea diaria, tareas urgentes/normales e ingreso (Varios)</p>
+      <p>Control de tarea diaria por área, tareas urgentes/normales e ingreso (Varios)</p>
     </div>
 
     <div class="tabs">
@@ -515,35 +546,71 @@
       setTimeout(() => { el.style.display = 'none'; }, 4000);
     }
 
-    function renderListaPendientes(container, items, isOverdue = false) {
+    function agruparPorArea(items) {
+      const map = new Map();
+      items.forEach(item => {
+        const area = String(item.area || 'SIN ÁREA').trim().toUpperCase() || 'SIN ÁREA';
+        if (!map.has(area)) map.set(area, []);
+        map.get(area).push(item);
+      });
+      return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    }
+
+    function renderPendientesPorAreas(container, items, isOverdue, emptyText) {
       container.innerHTML = '';
       if (!items.length) {
-        container.innerHTML = '<div class="empty">No hay tareas para este filtro.</div>';
+        container.innerHTML = `<div class="empty">${emptyText}</div>`;
         return;
       }
-      items.forEach(item => {
-        const div = document.createElement('div');
-        div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
-        const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
-        const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
-        const extraBadge = item.esRecordatorio
-          ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
-          : '';
-        div.innerHTML = `
-          <div class="task-main">
-            <div class="task-title">${item.trabajo}</div>
-            <div class="task-meta">${item.area} · ${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
-            ${extraBadge}
-          </div>
+
+      agruparPorArea(items).forEach(([area, lista]) => {
+        const box = document.createElement('div');
+        box.className = 'area-box';
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'area-toggle';
+        toggle.innerHTML = `
+          <span>${area}</span>
+          <span class="group-right">
+            <span class="group-count">${lista.length}</span>
+            <span class="chevron">▾</span>
+          </span>
         `;
-        const btn = document.createElement('button');
-        btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
-        btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
-        btn.disabled = item.completado;
-        if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
-        div.appendChild(btn);
-        container.appendChild(div);
+
+        const body = document.createElement('div');
+        body.className = 'area-body';
+        lista.forEach(item => body.appendChild(crearItemPendiente(item, isOverdue)));
+
+        toggle.addEventListener('click', () => box.classList.toggle('collapsed'));
+        box.appendChild(toggle);
+        box.appendChild(body);
+        container.appendChild(box);
       });
+    }
+
+    function crearItemPendiente(item, isOverdue = false) {
+      const div = document.createElement('div');
+      div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
+      const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
+      const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
+      const extraBadge = item.esRecordatorio
+        ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
+        : '';
+      div.innerHTML = `
+        <div class="task-main">
+          <div class="task-title">${item.trabajo}</div>
+          <div class="task-meta">${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
+          ${extraBadge}
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
+      btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
+      btn.disabled = item.completado;
+      if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
+      div.appendChild(btn);
+      return div;
     }
 
     function renderPendientes() {
@@ -559,14 +626,14 @@
       if (atr.length > 0) {
         bloqueAtr.classList.remove('hidden');
         document.getElementById('countAtrasados').textContent = atr.length;
-        renderListaPendientes(listaAtr, atr, true);
+        renderPendientesPorAreas(listaAtr, atr, true, 'Sin atrasados.');
       } else {
         bloqueAtr.classList.add('hidden');
         listaAtr.innerHTML = '';
       }
 
       document.getElementById('countHoy').textContent = hoy.length;
-      renderListaPendientes(listaHoy, hoy, false);
+      renderPendientesPorAreas(listaHoy, hoy, false, 'No hay tareas para este filtro.');
     }
 
     async function cargarPendientes() {
@@ -659,6 +726,15 @@
       return div;
     }
 
+    function renderListaVarios(container, items, esUrgente, emptyText) {
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = `<div class="empty">${emptyText}</div>`;
+        return;
+      }
+      items.forEach(item => container.appendChild(crearItemVario(item, esUrgente)));
+    }
+
     async function cargarVarios() {
       const contUrg  = document.getElementById('listaUrgentes');
       const contNorm = document.getElementById('listaNormales');
@@ -694,19 +770,13 @@
           badge.classList.add('hidden');
         }
 
-        contUrg.innerHTML = '';
-        if (!urgentes.length) contUrg.innerHTML = '<div class="empty">Sin tareas urgentes.</div>';
-        else urgentes.forEach(item => contUrg.appendChild(crearItemVario(item, true)));
-
-        contNorm.innerHTML = '';
-        if (!normales.length) contNorm.innerHTML = '<div class="empty">Sin tareas normales.</div>';
-        else normales.forEach(item => contNorm.appendChild(crearItemVario(item, false)));
+        renderListaVarios(contUrg, urgentes, true, 'Sin tareas urgentes.');
+        renderListaVarios(contNorm, normales, false, 'Sin tareas normales.');
 
         if (programados.length > 0) {
           blqProg.classList.remove('hidden');
           document.getElementById('countVariosProg').textContent = programados.length;
-          contProg.innerHTML = '';
-          programados.forEach(item => contProg.appendChild(crearItemVario(item, item.esUrgente)));
+          renderListaVarios(contProg, programados, false, 'Sin programados.');
         } else {
           blqProg.classList.add('hidden');
           contProg.innerHTML = '';
