@@ -24,7 +24,10 @@
       --danger: #b91c1c;
       --danger-bg: #fee2e2;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
     body {
       position: relative;
       margin: 0;
@@ -187,7 +190,6 @@
     .section-title.primary { color: var(--primary); }
     .section-title.info { color: var(--info); }
 
-    /* Secciones desplegables Urgentes / Normales (sin agrupar por área) */
     .group-box {
       border-radius: 12px;
       border: 1px solid #cbd5e1;
@@ -245,7 +247,6 @@
     .group-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .group-box.collapsed .group-body { display: none; }
 
-    /* Grupos por ÁREA solo en Tarea Diaria */
     .area-box {
       border-radius: 10px;
       border: 1px solid #e2e8f0;
@@ -274,19 +275,15 @@
     .area-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
     .area-box.collapsed .area-body { display: none; }
 
-    /* Tarjetas de tareas */
     .task-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
       padding: 11px 13px;
       border-radius: 10px;
       background: #fff;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
     .task-item.is-urgent { border-left: 4px solid var(--danger); }
@@ -295,8 +292,6 @@
     .task-item.is-reminder { background: #fffbeb; border-color: #fde68a; }
     .task-item.is-scheduled { background: #eff6ff; border-color: #bfdbfe; }
     .task-main { flex: 1; min-width: 0; }
-    .task-title { font-weight: 700; font-size: 0.92rem; color: #111827; word-break: break-word; }
-    .task-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
     .task-title { font-weight: 700; font-size: 0.9rem; color: #111827; word-break: break-word; }
     .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
 
@@ -337,14 +332,13 @@
   <div class="app">
     <div class="header">
       <h1>Actividad Diaria</h1>
-      <p>Control de tarea diaria, tareas urgentes/normales e ingreso (Varios)</p>
       <p>Control de tarea diaria por área, tareas urgentes/normales e ingreso (Varios)</p>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabPendBtn">Tarea Diaria <span class="badge hidden" id="badgePend">0</span></button>
-      <button class="tab-btn" id="tabVariosBtn">Tareas <span class="badge hidden" id="badgeVarios">0</span></button>
-      <button class="tab-btn" id="tabAjustesBtn" aria-label="Ajustes">
+      <button type="button" class="tab-btn active" id="tabPendBtn">Tarea Diaria <span class="badge hidden" id="badgePend">0</span></button>
+      <button type="button" class="tab-btn" id="tabVariosBtn">Tareas <span class="badge hidden" id="badgeVarios">0</span></button>
+      <button type="button" class="tab-btn" id="tabAjustesBtn" aria-label="Ajustes">
         <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -359,13 +353,13 @@
           <label for="fechaConsulta">Fecha de consulta</label>
           <input type="date" id="fechaConsulta" />
         </div>
-        <button class="btn" id="btnRefrescar">Actualizar</button>
+        <button type="button" class="btn" id="btnRefrescar">Actualizar</button>
       </div>
 
       <div class="filter-row">
-        <button class="filter-btn active" data-filter="todos">Todos</button>
-        <button class="filter-btn" data-filter="criticos">Solo críticos</button>
-        <button class="filter-btn" data-filter="recordatorios">Solo recordatorios</button>
+        <button type="button" class="filter-btn active" data-filter="todos">Todos</button>
+        <button type="button" class="filter-btn" data-filter="criticos">Solo críticos</button>
+        <button type="button" class="filter-btn" data-filter="recordatorios">Solo recordatorios</button>
       </div>
 
       <div id="bloqueAtrasados" class="hidden">
@@ -434,7 +428,7 @@
 
         <div class="group-box urgent-box" id="boxUrgentes">
           <button type="button" class="group-toggle" data-target="boxUrgentes">
-            <span class="group-left">🔥 Tareas Urgentes</span>
+            <span class="group-left">Tareas Urgentes</span>
             <span class="group-right">
               <span class="group-count" id="countUrgentes">0</span>
               <span class="chevron">▾</span>
@@ -447,7 +441,7 @@
 
         <div class="group-box normal-box" id="boxNormales">
           <button type="button" class="group-toggle" data-target="boxNormales">
-            <span class="group-left">📋 Tareas Normales</span>
+            <span class="group-left">Tareas Normales</span>
             <span class="group-right">
               <span class="group-count" id="countNormales">0</span>
               <span class="chevron">▾</span>
@@ -481,7 +475,7 @@
         <input type="checkbox" id="chkBackup" checked />
         Crear copia de respaldo (<code>Base_BK_...</code>) antes de vaciar
       </label>
-      <button class="btn btn-danger btn-full" id="btnResetBase">Vaciar Base y reiniciar</button>
+      <button type="button" class="btn btn-danger btn-full" id="btnResetBase">Vaciar Base y reiniciar</button>
       <div id="msgAjustes" class="msg"></div>
     </div>
   </div>
@@ -549,10 +543,11 @@
     function showMsg(el, text, type) {
       el.textContent = text;
       el.className = `msg ${type}`;
-      setTimeout(() => { el.style.display = 'none'; }, 4000);
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 4000);
     }
 
-    function renderListaPendientes(container, items, isOverdue = false) {
     function agruparPorArea(items) {
       const map = new Map();
       items.forEach(item => {
@@ -563,28 +558,37 @@
       return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
     }
 
+    function crearItemPendiente(item, isOverdue = false) {
+      const div = document.createElement('div');
+      div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
+      const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
+      const horaInfo = item.horaLimite ? ` · ${item.horaLimite}` : '';
+      const extraBadge = item.esRecordatorio
+        ? `<span class="pill pill-dilacion">Recordatorio (${item.rangoTexto})</span>`
+        : '';
+      div.innerHTML = `
+        <div class="task-main">
+          <div class="task-title">${item.trabajo}</div>
+          <div class="task-meta">${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
+          ${extraBadge}
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
+      btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
+      btn.disabled = item.completado;
+      if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
+      div.appendChild(btn);
+      return div;
+    }
+
     function renderPendientesPorAreas(container, items, isOverdue, emptyText) {
       container.innerHTML = '';
       if (!items.length) {
-        container.innerHTML = '<div class="empty">No hay tareas para este filtro.</div>';
         container.innerHTML = `<div class="empty">${emptyText}</div>`;
         return;
       }
-      items.forEach(item => {
-        const div = document.createElement('div');
-        div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
-        const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
-        const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
-        const extraBadge = item.esRecordatorio
-          ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
-          : '';
-        div.innerHTML = `
-          <div class="task-main">
-            <div class="task-title">${item.trabajo}</div>
-            <div class="task-meta">${item.area} · ${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
-            ${extraBadge}
-          </div>
-
       agruparPorArea(items).forEach(([area, lista]) => {
         const box = document.createElement('div');
         box.className = 'area-box';
@@ -599,13 +603,6 @@
             <span class="chevron">▾</span>
           </span>
         `;
-        const btn = document.createElement('button');
-        btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
-        btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
-        btn.disabled = item.completado;
-        if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
-        div.appendChild(btn);
-        container.appendChild(div);
 
         const body = document.createElement('div');
         body.className = 'area-body';
@@ -616,30 +613,6 @@
         box.appendChild(body);
         container.appendChild(box);
       });
-    }
-
-    function crearItemPendiente(item, isOverdue = false) {
-      const div = document.createElement('div');
-      div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
-      const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
-      const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
-      const extraBadge = item.esRecordatorio
-        ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
-        : '';
-      div.innerHTML = `
-        <div class="task-main">
-          <div class="task-title">${item.trabajo}</div>
-          <div class="task-meta">${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
-          ${extraBadge}
-        </div>
-      `;
-      const btn = document.createElement('button');
-      btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
-      btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
-      btn.disabled = item.completado;
-      if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
-      div.appendChild(btn);
-      return div;
     }
 
     function renderPendientes() {
@@ -655,7 +628,6 @@
       if (atr.length > 0) {
         bloqueAtr.classList.remove('hidden');
         document.getElementById('countAtrasados').textContent = atr.length;
-        renderListaPendientes(listaAtr, atr, true);
         renderPendientesPorAreas(listaAtr, atr, true, 'Sin atrasados.');
       } else {
         bloqueAtr.classList.add('hidden');
@@ -663,7 +635,6 @@
       }
 
       document.getElementById('countHoy').textContent = hoy.length;
-      renderListaPendientes(listaHoy, hoy, false);
       renderPendientesPorAreas(listaHoy, hoy, false, 'No hay tareas para este filtro.');
     }
 
@@ -702,7 +673,7 @@
         if (json.status === 'ok') {
           btn.textContent = 'REALIZADO';
           btn.classList.add('is-realizado');
-          showMsg(document.getElementById('msgPend'), `✓ "${item.trabajo}" marcado como REALIZADO.`, 'success');
+          showMsg(document.getElementById('msgPend'), `"${item.trabajo}" marcado como REALIZADO.`, 'success');
           await cargarPendientes();
         } else {
           throw new Error(json.message);
@@ -737,10 +708,10 @@
       const div = document.createElement('div');
       div.className = `task-item ${esUrgente ? 'is-urgent' : ''} ${item.programado ? 'is-scheduled' : ''}`;
       const statusBadge = item.programado
-        ? `<span class="pill pill-prog">🗓 Inicia: ${item.fechaProgTexto}</span>`
-        : `<span class="pill pill-dilacion">⏱ Dilación: ${item.dilacion}</span>`;
-      const urgentBadge = esUrgente ? `<span class="pill pill-urgent">🔥 URGENTE</span>` : '';
-      const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
+        ? `<span class="pill pill-prog">Inicia: ${item.fechaProgTexto}</span>`
+        : `<span class="pill pill-dilacion">Dilación: ${item.dilacion}</span>`;
+      const urgentBadge = esUrgente ? `<span class="pill pill-urgent">URGENTE</span>` : '';
+      const horaInfo = item.horaLimite ? ` · ${item.horaLimite}` : '';
 
       div.innerHTML = `
         <div class="task-main">
@@ -750,6 +721,7 @@
         </div>
       `;
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'btn-pendiente';
       btn.textContent = 'PENDIENTE';
       btn.addEventListener('click', () => completarVario(item.id, btn));
@@ -801,21 +773,12 @@
           badge.classList.add('hidden');
         }
 
-        contUrg.innerHTML = '';
-        if (!urgentes.length) contUrg.innerHTML = '<div class="empty">Sin tareas urgentes.</div>';
-        else urgentes.forEach(item => contUrg.appendChild(crearItemVario(item, true)));
-
-        contNorm.innerHTML = '';
-        if (!normales.length) contNorm.innerHTML = '<div class="empty">Sin tareas normales.</div>';
-        else normales.forEach(item => contNorm.appendChild(crearItemVario(item, false)));
         renderListaVarios(contUrg, urgentes, true, 'Sin tareas urgentes.');
         renderListaVarios(contNorm, normales, false, 'Sin tareas normales.');
 
         if (programados.length > 0) {
           blqProg.classList.remove('hidden');
           document.getElementById('countVariosProg').textContent = programados.length;
-          contProg.innerHTML = '';
-          programados.forEach(item => contProg.appendChild(crearItemVario(item, item.esUrgente)));
           renderListaVarios(contProg, programados, false, 'Sin programados.');
         } else {
           blqProg.classList.add('hidden');
