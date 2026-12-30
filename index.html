@@ -99,22 +99,22 @@
     .header h1 { margin: 0; font-size: 1.45rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.65); }
     .header p { margin: 4px 0 0; font-size: 0.88rem; color: #fde68a; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
     .tab-btn {
       flex: 1;
-      padding: 10px 8px;
+      padding: 10px 6px;
       border: 1px solid rgba(255, 255, 255, 0.45);
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
       color: var(--text);
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.83rem;
+      font-size: 0.79rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       white-space: nowrap;
     }
     .tab-btn.active {
@@ -122,12 +122,12 @@
       color: #fff;
       border-color: rgba(251, 191, 36, 0.7);
     }
-    .gear-icon { width: 15px; height: 15px; flex-shrink: 0; }
+    .gear-icon { width: 14px; height: 14px; flex-shrink: 0; }
     .badge {
       display: inline-block;
       padding: 1px 6px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       background: #dc2626;
       color: #fff;
     }
@@ -175,6 +175,9 @@
     .btn-full { width: 100%; padding: 12px; margin-top: 6px; }
     .btn-danger { background: var(--danger); }
     .btn-danger:hover:not(:disabled) { background: #991b1b; }
+    .btn-sm { padding: 6px 9px; font-size: 0.72rem; border-radius: 7px; border: none; font-weight: 700; cursor: pointer; }
+    .btn-promote { background: #0f4c81; color: #fff; }
+    .btn-delete { background: #e2e8f0; color: #334155; }
 
     .section-title {
       font-size: 0.82rem;
@@ -294,6 +297,16 @@
     .task-main { flex: 1; min-width: 0; }
     .task-title { font-weight: 700; font-size: 0.9rem; color: #111827; word-break: break-word; }
     .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+    .task-note {
+      margin-top: 5px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border-left: 3px solid #0f4c81;
+      font-size: 0.76rem;
+      color: #334155;
+    }
+    .item-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 
     .pill { display: inline-block; margin-top: 5px; margin-right: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
     .pill-urgent { background: var(--danger-bg); color: var(--danger); }
@@ -332,12 +345,13 @@
   <div class="app">
     <div class="header">
       <h1>Actividad Diaria</h1>
-      <p>Control de tarea diaria por área, tareas urgentes/normales e ingreso (Varios)</p>
+      <p>Tarea diaria por área, urgentes/normales (Varios) y notas del día</p>
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabPendBtn">Tarea Diaria <span class="badge hidden" id="badgePend">0</span></button>
+      <button type="button" class="tab-btn active" id="tabPendBtn">Diaria <span class="badge hidden" id="badgePend">0</span></button>
       <button type="button" class="tab-btn" id="tabVariosBtn">Tareas <span class="badge hidden" id="badgeVarios">0</span></button>
+      <button type="button" class="tab-btn" id="tabNotasBtn">Notas <span class="badge hidden" id="badgeNotas">0</span></button>
       <button type="button" class="tab-btn" id="tabAjustesBtn" aria-label="Ajustes">
         <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
@@ -462,6 +476,39 @@
       </div>
     </div>
 
+    <div id="viewNotas" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;color:var(--primary);font-size:1rem;">Notas rápidas del día</h3>
+        <p style="margin:0 0 12px;font-size:0.82rem;color:var(--muted);">
+          Se muestran solo las notas de la fecha seleccionada (amanecen limpias cada día; el historial queda guardado en <code>Notas_Dia</code>).
+        </p>
+        <form id="notasForm">
+          <div class="form-group">
+            <label for="notaArea">AREA</label>
+            <select id="notaArea">
+              <option value="PERSONAL">PERSONAL</option>
+              <option value="TEX">TEX</option>
+              <option value="MASIVO">MASIVO</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="notaTexto">IDEA / RECORDATORIO RÁPIDO</label>
+            <textarea id="notaTexto" rows="2" placeholder="Ej. Revisar cruce con jefe antes de cerrar..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-full" id="btnAddNota">Guardar nota de hoy</button>
+        </form>
+        <div id="msgNotas" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title primary" style="margin-top:0;">
+          <span>Notas del día</span>
+          <span id="countNotasDia">0</span>
+        </div>
+        <div id="listaNotasDia"><div class="empty">Cargando notas...</div></div>
+      </div>
+    </div>
+
     <div id="viewAjustes" class="card hidden">
       <h3 style="margin:0 0 8px;color:var(--primary);">Reiniciar Base desde día cero</h3>
       <p style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);">
@@ -502,6 +549,7 @@
     const tabs = [
       ['tabPendBtn', 'viewPend'],
       ['tabVariosBtn', 'viewVarios'],
+      ['tabNotasBtn', 'viewNotas'],
       ['tabAjustesBtn', 'viewAjustes']
     ];
     tabs.forEach(([btnId, viewId]) => {
@@ -511,6 +559,7 @@
           document.getElementById(v).classList.toggle('hidden', v !== viewId);
         });
         if (btnId === 'tabVariosBtn') cargarVarios();
+        if (btnId === 'tabNotasBtn') cargarNotasDia();
       });
     });
 
@@ -566,11 +615,13 @@
       const extraBadge = item.esRecordatorio
         ? `<span class="pill pill-dilacion">Recordatorio (${item.rangoTexto})</span>`
         : '';
+      const notaHtml = item.nota ? `<div class="task-note">${item.nota}</div>` : '';
       div.innerHTML = `
         <div class="task-main">
           <div class="task-title">${item.trabajo}</div>
           <div class="task-meta">${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
           ${extraBadge}
+          ${notaHtml}
         </div>
       `;
       const btn = document.createElement('button');
@@ -687,16 +738,24 @@
 
     async function cargarAreasVarios() {
       const sel = document.getElementById('varioArea');
+      const notaSel = document.getElementById('notaArea');
       try {
         const res = await fetch(`${SCRIPT_URL}?action=getCatalogos`);
         const json = await res.json();
         if (json.status === 'ok') {
+          const areas = Object.keys(json.catalogos).sort();
           sel.innerHTML = '<option value="">Selecciona un área</option>';
-          Object.keys(json.catalogos).sort().forEach(a => {
+          notaSel.innerHTML = '';
+          areas.forEach(a => {
             const opt = document.createElement('option');
             opt.value = a;
             opt.textContent = a;
             sel.appendChild(opt);
+
+            const nOpt = document.createElement('option');
+            nOpt.value = a;
+            nOpt.textContent = a;
+            notaSel.appendChild(nOpt);
           });
         }
       } catch (err) {
@@ -852,6 +911,127 @@
       }
     });
 
+    async function cargarNotasDia() {
+      const lista = document.getElementById('listaNotasDia');
+      lista.innerHTML = '<div class="empty">Cargando notas...</div>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getNotasDia&fecha=${encodeURIComponent(fechaConsulta.value)}`);
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+
+        const notas = json.notas || [];
+        document.getElementById('countNotasDia').textContent = notas.length;
+        const badge = document.getElementById('badgeNotas');
+        if (notas.length > 0) {
+          badge.textContent = notas.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        lista.innerHTML = '';
+        if (!notas.length) {
+          lista.innerHTML = '<div class="empty">Sin notas para esta fecha.</div>';
+          return;
+        }
+
+        notas.forEach(n => {
+          const div = document.createElement('div');
+          div.className = 'task-item';
+          div.innerHTML = `
+            <div class="task-main">
+              <div class="task-title">${n.texto}</div>
+              <div class="task-meta">${n.area} · ${n.fecha} ${n.hora || ''}</div>
+            </div>
+          `;
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const btnPromo = document.createElement('button');
+          btnPromo.type = 'button';
+          btnPromo.className = 'btn-sm btn-promote';
+          btnPromo.textContent = 'A Tareas';
+          btnPromo.addEventListener('click', () => promoverNota(n.id, btnPromo));
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn-sm btn-delete';
+          btnDel.textContent = 'Quitar';
+          btnDel.addEventListener('click', () => quitarNota(n.id, btnDel));
+
+          actions.appendChild(btnPromo);
+          actions.appendChild(btnDel);
+          div.appendChild(actions);
+          lista.appendChild(div);
+        });
+      } catch (err) {
+        lista.innerHTML = '<div class="empty">Error al cargar notas.</div>';
+      }
+    }
+
+    async function promoverNota(id, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'promoteNotaToVario', id, urgente: 'NO' })
+        });
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+        showMsg(document.getElementById('msgNotas'), json.message, 'success');
+        await Promise.all([cargarNotasDia(), cargarVarios()]);
+      } catch (err) {
+        showMsg(document.getElementById('msgNotas'), 'Error: ' + err.message, 'error');
+        btn.disabled = false;
+      }
+    }
+
+    async function quitarNota(id, btn) {
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteNotaDia', id })
+        });
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+        showMsg(document.getElementById('msgNotas'), json.message, 'success');
+        await cargarNotasDia();
+      } catch (err) {
+        showMsg(document.getElementById('msgNotas'), 'Error: ' + err.message, 'error');
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('notasForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnAddNota');
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'addNotaDia',
+            fecha: fechaConsulta.value,
+            area: document.getElementById('notaArea').value,
+            texto: document.getElementById('notaTexto').value.trim()
+          })
+        });
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+        showMsg(document.getElementById('msgNotas'), json.message, 'success');
+        document.getElementById('notaTexto').value = '';
+        await cargarNotasDia();
+      } catch (err) {
+        showMsg(document.getElementById('msgNotas'), 'Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.getElementById('btnResetBase').addEventListener('click', async () => {
       const fCorte = nuevaFechaInicio.value;
       const ok = confirm(`¿Seguro que deseas vaciar la pestaña Base y fijar el día cero en ${fCorte}?`);
@@ -873,7 +1053,7 @@
         if (json.status === 'ok') {
           showMsg(document.getElementById('msgAjustes'), json.message, 'success');
           fechaConsulta.value = fCorte;
-          await cargarPendientes();
+          await Promise.all([cargarPendientes(), cargarNotasDia()]);
         } else {
           throw new Error(json.message);
         }
@@ -884,12 +1064,19 @@
       }
     });
 
-    document.getElementById('btnRefrescar').addEventListener('click', cargarPendientes);
-    fechaConsulta.addEventListener('change', cargarPendientes);
+    document.getElementById('btnRefrescar').addEventListener('click', () => {
+      cargarPendientes();
+      cargarNotasDia();
+    });
+    fechaConsulta.addEventListener('change', () => {
+      cargarPendientes();
+      cargarNotasDia();
+    });
 
     cargarPendientes();
     cargarAreasVarios();
     cargarVarios();
+    cargarNotasDia();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
