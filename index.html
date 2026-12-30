@@ -3,282 +3,934 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Actividad Diaria</title>
-
-  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f4c81" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-
+  <title>Actividad Diaria</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
       --primary: #0f4c81;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --ok: #15803d;
+      --primary-hover: #0a365c;
+      --bg: #0b1626;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: rgba(255, 255, 255, 0.55);
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
       --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body {
+      position: relative;
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 16px;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--primary);
-      color: #fff;
-      padding: 14px 16px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    header h1 { margin: 0; font-size: 1.05rem; }
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      padding: 12px 16px 0;
-      flex-wrap: wrap;
-    }
-    select, input, button {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-    }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button.secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-    main { padding: 12px 16px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .meta { font-size: .82rem; color: var(--muted); margin-top: 4px; }
-    .badge {
-      font-size: .75rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .pendiente { background: #fef3c7; color: var(--warn); }
-    .realizado { background: #dcfce7; color: var(--ok); }
-    .row-actions { display: flex; gap: 6px; align-items: center; }
-    nav.bottom {
+
+    body::before {
+      content: "";
       position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(8, 17, 32, 0.65) 0%, rgba(15, 32, 58, 0.55) 50%, rgba(10, 18, 34, 0.80) 100%),
+        url("./fondo-anime.jpg?v=5") center top / cover no-repeat;
+      filter: blur(2px) brightness(0.75);
+      transform: scale(1.04);
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .side-art {
+      display: none;
+      position: fixed;
+      top: 0;
       bottom: 0;
+      width: calc((100vw - 560px) / 2);
+      background-image: url("./fondo-anime.jpg?v=5");
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.92;
+    }
+    .side-art.left {
       left: 0;
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
+    }
+    .side-art.right {
       right: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 20;
+      transform: scaleX(-1);
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
+      mask-image: linear-gradient(to right, rgba(0,0,0,1) 65%, rgba(0,0,0,0) 100%);
     }
-    nav.bottom button {
-      background: transparent;
-      color: var(--muted);
-      border-radius: 0;
-      padding: 12px 4px;
-      font-size: .82rem;
+    @media (min-width: 960px) {
+      .side-art { display: block; }
+      body::before {
+        background: linear-gradient(180deg, #0b1626 0%, #10243d 100%);
+        filter: none;
+        transform: none;
+      }
     }
-    nav.bottom button.active {
+
+    .app { width: 100%; max-width: 560px; position: relative; z-index: 1; }
+    .header {
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(10, 20, 38, 0.72);
+      border: 1px solid rgba(255, 166, 77, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .header h1 { margin: 0; font-size: 1.45rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.65); }
+    .header p { margin: 4px 0 0; font-size: 0.88rem; color: #fde68a; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0f4c81 0%, #c2410c 160%);
+      color: #fff;
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+    .gear-icon { width: 15px; height: 15px; flex-shrink: 0; }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .toolbar { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+    .toolbar .grow { flex: 1; }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 6px 12px;
+      border: 1px solid rgba(15, 76, 129, 0.25);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
+    input[type="date"], input[type="datetime-local"], input[type="time"], input[type="text"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.98);
+    }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 130px; gap: 10px; }
+    @media (max-width: 440px) { .form-row-2 { grid-template-columns: 1fr; } }
+
+    .btn { padding: 10px 14px; font-size: 0.9rem; font-weight: 700; color: #fff; background: var(--primary); border: none; border-radius: 8px; cursor: pointer; }
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-full { width: 100%; padding: 12px; margin-top: 6px; }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: #991b1b; }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 14px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title.danger { color: var(--danger); }
+    .section-title.primary { color: var(--primary); }
+    .section-title.info { color: var(--info); }
+
+    /* Secciones desplegables Urgentes / Normales (sin agrupar por área) */
+    .group-box {
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .group-box.urgent-box { border-color: #fca5a5; }
+    .group-box.normal-box { border-color: #93c5fd; }
+
+    .group-toggle {
+      width: 100%;
+      border: none;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      text-align: left;
+    }
+    .group-box.urgent-box .group-toggle {
+      background: linear-gradient(90deg, #fef2f2 0%, #fee2e2 100%);
+      color: var(--danger);
+    }
+    .group-box.normal-box .group-toggle {
+      background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
       color: var(--primary);
-      border-top: 3px solid var(--primary);
     }
+    .group-left { display: flex; align-items: center; gap: 8px; }
+    .group-right { display: flex; align-items: center; gap: 8px; }
+    .group-count {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #fff;
+      color: #111827;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      transition: transform 0.2s ease;
+      font-size: 0.85rem;
+    }
+    .group-box.collapsed .chevron { transform: rotate(-90deg); }
+    .group-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .group-box.collapsed .group-body { display: none; }
+
+    /* Grupos por ÁREA solo en Tarea Diaria */
+    .area-box {
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: rgba(248, 250, 252, 0.95);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .area-box:last-child { margin-bottom: 0; }
+    .area-toggle {
+      width: 100%;
+      border: none;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      text-align: left;
+    }
+    .area-toggle:hover { background: #e2e8f0; }
+    .area-box.collapsed .chevron { transform: rotate(-90deg); }
+    .area-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+    .area-box.collapsed .area-body { display: none; }
+
+    /* Tarjetas de tareas */
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .task-item.is-urgent { border-left: 4px solid var(--danger); }
+    .task-item.is-overdue { background: #fef2f2; border-color: #fecaca; }
+    .task-item.is-done { background: #f0fdf4; border-color: #bbf7d0; }
+    .task-item.is-reminder { background: #fffbeb; border-color: #fde68a; }
+    .task-item.is-scheduled { background: #eff6ff; border-color: #bfdbfe; }
+    .task-main { flex: 1; min-width: 0; }
+    .task-title { font-weight: 700; font-size: 0.92rem; color: #111827; word-break: break-word; }
+    .task-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .task-title { font-weight: 700; font-size: 0.9rem; color: #111827; word-break: break-word; }
+    .task-meta { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+    .pill { display: inline-block; margin-top: 5px; margin-right: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .pill-urgent { background: var(--danger-bg); color: var(--danger); }
+    .pill-dilacion { background: var(--warn-bg); color: var(--warn); }
+    .pill-prog { background: var(--info-bg); color: var(--info); }
+    .pill-done { background: var(--ok-bg); color: #166534; }
+
+    .btn-pendiente {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #d97706;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-pendiente:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-pendiente.is-realizado { background: var(--ok); }
+
+    .form-group { margin-bottom: 12px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin: 10px 0 14px; }
     .hidden { display: none; }
-    .status { font-size: .82rem; opacity: .9; }
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; text-align: center; display: none; }
+    .msg.success { display: block; background: var(--ok-bg); color: #166534; }
+    .msg.error { display: block; background: var(--danger-bg); color: var(--danger); }
+    .empty { font-size: 0.85rem; color: var(--muted); padding: 10px; text-align: center; }
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
+  <div class="side-art left" aria-hidden="true"></div>
+  <div class="side-art right" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="header">
       <h1>Actividad Diaria</h1>
-      <div id="statusText" class="status">Listo</div>
+      <p>Control de tarea diaria, tareas urgentes/normales e ingreso (Varios)</p>
+      <p>Control de tarea diaria por área, tareas urgentes/normales e ingreso (Varios)</p>
     </div>
-    <button id="btnSync" class="secondary" type="button">Actualizar</button>
-  </header>
 
-  <div class="toolbar">
-    <select id="areaFilter">
-      <option value="TODAS">Todas las áreas</option>
-      <option value="Personal">Personal</option>
-      <option value="Tex">Tex</option>
-      <option value="Masivo">Masivo</option>
-    </select>
-    <input id="newTaskInput" type="text" placeholder="Nueva tarea o pendiente..." style="flex:1;min-width:180px;" />
-    <button id="btnAdd" type="button">Agregar</button>
-  </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPendBtn">Tarea Diaria <span class="badge hidden" id="badgePend">0</span></button>
+      <button class="tab-btn" id="tabVariosBtn">Tareas <span class="badge hidden" id="badgeVarios">0</span></button>
+      <button class="tab-btn" id="tabAjustesBtn" aria-label="Ajustes">
+        <svg class="gear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Ajustes</span>
+      </button>
+    </div>
 
-  <main>
-    <section id="tab-hoy"></section>
-    <section id="tab-reglas" class="hidden">
-      <div class="card"><div><strong>Reglas y feriados</strong><div class="meta">Configura ventanas horarias y días no laborables en la pestaña Reglas de tu Google Sheet.</div></div></div>
-    </section>
-    <section id="tab-varios" class="hidden">
-      <div class="card"><div><strong>Varios y tiempos</strong><div class="meta">Seguimiento de tareas puntuales y duración transcurrida.</div></div></div>
-    </section>
-    <section id="tab-ajustes" class="hidden">
-      <div class="card" style="flex-direction:column;align-items:stretch;">
-        <label for="apiUrlInput"><strong>URL Web App de Google Apps Script</strong></label>
-        <input id="apiUrlInput" type="url" />
-        <div class="row-actions" style="margin-top:8px;">
-          <button id="btnSaveUrl" type="button">Guardar URL</button>
-          <button id="btnResetCache" class="secondary" type="button">Limpiar caché PWA</button>
+    <div id="viewPend" class="card">
+      <div class="toolbar">
+        <div class="grow">
+          <label for="fechaConsulta">Fecha de consulta</label>
+          <input type="date" id="fechaConsulta" />
         </div>
+        <button class="btn" id="btnRefrescar">Actualizar</button>
       </div>
-    </section>
-  </main>
 
-  <nav class="bottom">
-    <button class="active" data-tab="tab-hoy" type="button">Hoy</button>
-    <button data-tab="tab-reglas" type="button">Reglas</button>
-    <button data-tab="tab-varios" type="button">Varios</button>
-    <button data-tab="tab-ajustes" type="button">Ajustes</button>
-  </nav>
+      <div class="filter-row">
+        <button class="filter-btn active" data-filter="todos">Todos</button>
+        <button class="filter-btn" data-filter="criticos">Solo críticos</button>
+        <button class="filter-btn" data-filter="recordatorios">Solo recordatorios</button>
+      </div>
 
-  <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzTCAGe-CQMClidYrqno9-4lFKud3hPYHptrMfD3tlPFRrr5g9qwPZ9Mc5fHiHIrzNEAQ/exec';
-    const STORAGE_KEY = 'actividad_diaria_api_url';
-    let tasks = [];
+      <div id="bloqueAtrasados" class="hidden">
+        <div class="section-title danger">
+          <span>Atrasados (días anteriores)</span>
+          <span id="countAtrasados">0</span>
+        </div>
+        <div id="listaAtrasados"></div>
+      </div>
 
-    const getApiUrl = () => localStorage.getItem(STORAGE_KEY) || DEFAULT_API_URL;
-    const setStatus = (msg) => { document.getElementById('statusText').textContent = msg; };
+      <div class="section-title primary">
+        <span>Tareas del día</span>
+        <span id="countHoy">0</span>
+      </div>
+      <div id="listaHoy"><div class="empty">Cargando tareas...</div></div>
+      <div id="msgPend" class="msg"></div>
+    </div>
 
-    function renderTasks() {
-      const container = document.getElementById('tab-hoy');
-      const area = document.getElementById('areaFilter').value;
-      const filtered = area === 'TODAS' ? tasks : tasks.filter(t => (t.area || 'Personal') === area);
-
-      if (!filtered.length) {
-        container.innerHTML = '<div class="card"><div class="meta">No hay tareas para este filtro.</div></div>';
-        return;
-      }
-
-      container.innerHTML = filtered.map(t => {
-        const done = String(t.estado || '').toUpperCase() === 'REALIZADO';
-        return `
-          <div class="card">
+    <div id="viewVarios" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 10px;color:var(--primary);font-size:1rem;">Nuevo pendiente (Varios)</h3>
+        <form id="variosForm">
+          <div class="form-row-2 form-group">
             <div>
-              <strong>${escapeHtml(t.titulo || '')}</strong>
-              <div class="meta">${escapeHtml(t.area || 'Personal')} · ${escapeHtml(t.fecha || '')}</div>
+              <label for="varioArea">AREA</label>
+              <select id="varioArea" required>
+                <option value="">Cargando áreas...</option>
+              </select>
             </div>
-            <div class="row-actions">
-              <span class="badge ${done ? 'realizado' : 'pendiente'}">${done ? 'REALIZADO' : 'PENDIENTE'}</span>
-              <button type="button" onclick="toggleTask('${escapeAttr(t.id)}', '${done ? 'PENDIENTE' : 'REALIZADO'}')">
-                ${done ? 'Reabrir' : 'Listo'}
-              </button>
+            <div>
+              <label for="varioUrgente">URGENTE</label>
+              <select id="varioUrgente">
+                <option value="NO" selected>NO</option>
+                <option value="SI">SI</option>
+              </select>
             </div>
           </div>
-        `;
-      }).join('');
+
+          <div class="form-group">
+            <label for="varioTarea">TAREA PENDIENTE</label>
+            <textarea id="varioTarea" rows="2" placeholder="Describe la solicitud o tarea pendiente..." required></textarea>
+          </div>
+
+          <div class="form-row-2 form-group">
+            <div>
+              <label for="varioFechaProg">PROGRAMAR INICIO (opcional)</label>
+              <input type="datetime-local" id="varioFechaProg" />
+            </div>
+            <div>
+              <label for="varioHoraLimite">HORA LÍMITE (opc.)</label>
+              <input type="time" id="varioHoraLimite" />
+            </div>
+          </div>
+          <div class="hint" style="margin-top:-6px;margin-bottom:10px;">Si dejas programación vacía, inicia ahora. Si eliges fecha futura, la dilación correrá desde ese momento.</div>
+
+          <button type="submit" class="btn btn-full" id="btnAddVario">Agregar pendiente</button>
+        </form>
+        <div id="msgVario" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title primary" style="margin-top:0;">
+          <span>Pendientes activos en Varios</span>
+          <span id="countVariosActivos">0</span>
+        </div>
+
+        <div class="group-box urgent-box" id="boxUrgentes">
+          <button type="button" class="group-toggle" data-target="boxUrgentes">
+            <span class="group-left">🔥 Tareas Urgentes</span>
+            <span class="group-right">
+              <span class="group-count" id="countUrgentes">0</span>
+              <span class="chevron">▾</span>
+            </span>
+          </button>
+          <div class="group-body" id="listaUrgentes">
+            <div class="empty">Sin tareas urgentes.</div>
+          </div>
+        </div>
+
+        <div class="group-box normal-box" id="boxNormales">
+          <button type="button" class="group-toggle" data-target="boxNormales">
+            <span class="group-left">📋 Tareas Normales</span>
+            <span class="group-right">
+              <span class="group-count" id="countNormales">0</span>
+              <span class="chevron">▾</span>
+            </span>
+          </button>
+          <div class="group-body" id="listaNormales">
+            <div class="empty">Cargando pendientes...</div>
+          </div>
+        </div>
+
+        <div id="bloqueProgramados" class="hidden" style="margin-top:14px;">
+          <div class="section-title info">
+            <span>Programados (próximos)</span>
+            <span id="countVariosProg">0</span>
+          </div>
+          <div id="listaVariosProg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewAjustes" class="card hidden">
+      <h3 style="margin:0 0 8px;color:var(--primary);">Reiniciar Base desde día cero</h3>
+      <p style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);">
+        Limpia los registros de <strong>Base</strong> (conservando encabezados) y opcionalmente actualiza <code>FECHA_INICIO</code> en <strong>Reglas</strong>.
+      </p>
+      <div class="form-group">
+        <label for="nuevaFechaInicio">Nueva fecha de inicio para Reglas (día cero)</label>
+        <input type="date" id="nuevaFechaInicio" />
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="chkBackup" checked />
+        Crear copia de respaldo (<code>Base_BK_...</code>) antes de vaciar
+      </label>
+      <button class="btn btn-danger btn-full" id="btnResetBase">Vaciar Base y reiniciar</button>
+      <div id="msgAjustes" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzTCAGe-CQMClidYrqno9-4lFKud3hPYHptrMfD3tlPFRrr5g9qwPZ9Mc5fHiHIrzNEAQ/exec';
+    const URGENTES_KEY = 'actividad_diaria_urgentes_v1';
+
+    let cachePendientes = { atrasados: [], hoy: [], totalPendientes: 0 };
+    let filtroActual = 'todos';
+
+    function getUrgentesMap() {
+      try { return JSON.parse(localStorage.getItem(URGENTES_KEY) || '{}'); }
+      catch (_) { return {}; }
+    }
+    function setUrgenteFlag(id, esUrgente) {
+      if (!id) return;
+      const map = getUrgentesMap();
+      if (esUrgente) map[id] = true;
+      else delete map[id];
+      localStorage.setItem(URGENTES_KEY, JSON.stringify(map));
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
-
-    async function loadTasks() {
-      setStatus('Cargando...');
-      try {
-        const res = await fetch(`${getApiUrl()}?action=list&t=${Date.now()}`);
-        const data = await res.json();
-        tasks = Array.isArray(data.items) ? data.items : [];
-        renderTasks();
-        setStatus(`Sincronizado (${tasks.length})`);
-      } catch (err) {
-        setStatus('Sin conexión o error API');
-        renderTasks();
-      }
-    }
-
-    async function addTask() {
-      const input = document.getElementById('newTaskInput');
-      const titulo = input.value.trim();
-      if (!titulo) return;
-      const area = document.getElementById('areaFilter').value === 'TODAS' ? 'Personal' : document.getElementById('areaFilter').value;
-
-      setStatus('Guardando...');
-      await fetch(getApiUrl(), {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'add', titulo, area })
+    const tabs = [
+      ['tabPendBtn', 'viewPend'],
+      ['tabVariosBtn', 'viewVarios'],
+      ['tabAjustesBtn', 'viewAjustes']
+    ];
+    tabs.forEach(([btnId, viewId]) => {
+      document.getElementById(btnId).addEventListener('click', () => {
+        tabs.forEach(([b, v]) => {
+          document.getElementById(b).classList.toggle('active', b === btnId);
+          document.getElementById(v).classList.toggle('hidden', v !== viewId);
+        });
+        if (btnId === 'tabVariosBtn') cargarVarios();
       });
-      input.value = '';
-      setTimeout(loadTasks, 900);
-    }
+    });
 
-    async function toggleTask(id, estado) {
-      setStatus('Actualizando...');
-      await fetch(getApiUrl(), {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'status', id, estado })
-      });
-      setTimeout(loadTasks, 900);
-    }
-
-    document.querySelectorAll('nav.bottom button').forEach(btn => {
+    document.querySelectorAll('.group-toggle').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-        document.getElementById(btn.dataset.tab).classList.remove('hidden');
+        const box = document.getElementById(btn.dataset.target);
+        if (box) box.classList.toggle('collapsed');
       });
     });
 
-    document.getElementById('areaFilter').addEventListener('change', renderTasks);
-    document.getElementById('btnSync').addEventListener('click', loadTasks);
-    document.getElementById('btnAdd').addEventListener('click', addTask);
-
-    const apiInput = document.getElementById('apiUrlInput');
-    apiInput.value = getApiUrl();
-    document.getElementById('btnSaveUrl').addEventListener('click', () => {
-      localStorage.setItem(STORAGE_KEY, apiInput.value.trim() || DEFAULT_API_URL);
-      setStatus('URL guardada');
-      loadTasks();
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filtroActual = btn.dataset.filter;
+        renderPendientes();
+      });
     });
 
-    document.getElementById('btnResetCache').addEventListener('click', async () => {
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
+    function hoyLocal() {
+      const h = new Date();
+      return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;
+    }
+
+    const fechaConsulta    = document.getElementById('fechaConsulta');
+    const nuevaFechaInicio = document.getElementById('nuevaFechaInicio');
+    fechaConsulta.value = hoyLocal();
+    nuevaFechaInicio.value = hoyLocal();
+
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = `msg ${type}`;
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    function renderListaPendientes(container, items, isOverdue = false) {
+    function agruparPorArea(items) {
+      const map = new Map();
+      items.forEach(item => {
+        const area = String(item.area || 'SIN ÁREA').trim().toUpperCase() || 'SIN ÁREA';
+        if (!map.has(area)) map.set(area, []);
+        map.get(area).push(item);
+      });
+      return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    }
+
+    function renderPendientesPorAreas(container, items, isOverdue, emptyText) {
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<div class="empty">No hay tareas para este filtro.</div>';
+        container.innerHTML = `<div class="empty">${emptyText}</div>`;
+        return;
       }
-      setStatus('Caché limpiada');
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
+        const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
+        const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
+        const extraBadge = item.esRecordatorio
+          ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
+          : '';
+        div.innerHTML = `
+          <div class="task-main">
+            <div class="task-title">${item.trabajo}</div>
+            <div class="task-meta">${item.area} · ${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
+            ${extraBadge}
+          </div>
+
+      agruparPorArea(items).forEach(([area, lista]) => {
+        const box = document.createElement('div');
+        box.className = 'area-box';
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'area-toggle';
+        toggle.innerHTML = `
+          <span>${area}</span>
+          <span class="group-right">
+            <span class="group-count">${lista.length}</span>
+            <span class="chevron">▾</span>
+          </span>
+        `;
+        const btn = document.createElement('button');
+        btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
+        btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
+        btn.disabled = item.completado;
+        if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
+        div.appendChild(btn);
+        container.appendChild(div);
+
+        const body = document.createElement('div');
+        body.className = 'area-body';
+        lista.forEach(item => body.appendChild(crearItemPendiente(item, isOverdue)));
+
+        toggle.addEventListener('click', () => box.classList.toggle('collapsed'));
+        box.appendChild(toggle);
+        box.appendChild(body);
+        container.appendChild(box);
+      });
+    }
+
+    function crearItemPendiente(item, isOverdue = false) {
+      const div = document.createElement('div');
+      div.className = `task-item ${item.completado ? 'is-done' : (item.esRecordatorio ? 'is-reminder' : (isOverdue ? 'is-overdue' : ''))}`;
+      const rangoInfo = item.rangoTexto ? ` · rango ${item.rangoTexto}` : '';
+      const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
+      const extraBadge = item.esRecordatorio
+        ? `<span class="pill pill-dilacion">🔔 Recordatorio (${item.rangoTexto})</span>`
+        : '';
+      div.innerHTML = `
+        <div class="task-main">
+          <div class="task-title">${item.trabajo}</div>
+          <div class="task-meta">${item.fecha}${horaInfo} · ${item.estado}${rangoInfo}</div>
+          ${extraBadge}
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = `btn-pendiente ${item.completado ? 'is-realizado' : ''}`;
+      btn.textContent = item.completado ? 'REALIZADO' : 'PENDIENTE';
+      btn.disabled = item.completado;
+      if (!item.completado) btn.addEventListener('click', () => marcarRealizado(item, btn));
+      div.appendChild(btn);
+      return div;
+    }
+
+    function renderPendientes() {
+      const bloqueAtr = document.getElementById('bloqueAtrasados');
+      const listaAtr  = document.getElementById('listaAtrasados');
+      const listaHoy  = document.getElementById('listaHoy');
+
+      const atr = filtroActual === 'recordatorios' ? [] : (cachePendientes.atrasados || []);
+      let hoy = cachePendientes.hoy || [];
+      if (filtroActual === 'criticos') hoy = hoy.filter(x => !x.esRecordatorio);
+      else if (filtroActual === 'recordatorios') hoy = hoy.filter(x => x.esRecordatorio);
+
+      if (atr.length > 0) {
+        bloqueAtr.classList.remove('hidden');
+        document.getElementById('countAtrasados').textContent = atr.length;
+        renderListaPendientes(listaAtr, atr, true);
+        renderPendientesPorAreas(listaAtr, atr, true, 'Sin atrasados.');
+      } else {
+        bloqueAtr.classList.add('hidden');
+        listaAtr.innerHTML = '';
+      }
+
+      document.getElementById('countHoy').textContent = hoy.length;
+      renderListaPendientes(listaHoy, hoy, false);
+      renderPendientesPorAreas(listaHoy, hoy, false, 'No hay tareas para este filtro.');
+    }
+
+    async function cargarPendientes() {
+      const listaHoy = document.getElementById('listaHoy');
+      listaHoy.innerHTML = '<div class="empty">Cargando tareas...</div>';
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getPendientes&fecha=${encodeURIComponent(fechaConsulta.value)}`);
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+
+        cachePendientes = json;
+        const badge = document.getElementById('badgePend');
+        if (json.totalPendientes > 0) {
+          badge.textContent = json.totalPendientes;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+        renderPendientes();
+      } catch (err) {
+        listaHoy.innerHTML = '<div class="empty">Error al consultar tareas.</div>';
+      }
+    }
+
+    async function marcarRealizado(item, btn) {
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fecha: item.fecha, area: item.area, trabajo: item.trabajo, estado: 'REALIZADO' })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          btn.textContent = 'REALIZADO';
+          btn.classList.add('is-realizado');
+          showMsg(document.getElementById('msgPend'), `✓ "${item.trabajo}" marcado como REALIZADO.`, 'success');
+          await cargarPendientes();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgPend'), 'Error al marcar: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'PENDIENTE';
+      }
+    }
+
+    async function cargarAreasVarios() {
+      const sel = document.getElementById('varioArea');
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getCatalogos`);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          sel.innerHTML = '<option value="">Selecciona un área</option>';
+          Object.keys(json.catalogos).sort().forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a;
+            opt.textContent = a;
+            sel.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        sel.innerHTML = '<option value="">Error al cargar áreas</option>';
+      }
+    }
+
+    function crearItemVario(item, esUrgente) {
+      const div = document.createElement('div');
+      div.className = `task-item ${esUrgente ? 'is-urgent' : ''} ${item.programado ? 'is-scheduled' : ''}`;
+      const statusBadge = item.programado
+        ? `<span class="pill pill-prog">🗓 Inicia: ${item.fechaProgTexto}</span>`
+        : `<span class="pill pill-dilacion">⏱ Dilación: ${item.dilacion}</span>`;
+      const urgentBadge = esUrgente ? `<span class="pill pill-urgent">🔥 URGENTE</span>` : '';
+      const horaInfo = item.horaLimite ? ` · ⏰ ${item.horaLimite}` : '';
+
+      div.innerHTML = `
+        <div class="task-main">
+          <div class="task-title">${item.tarea}</div>
+          <div class="task-meta">${item.area} · Ingreso: ${item.fechaTexto}${horaInfo}</div>
+          ${urgentBadge}${statusBadge}
+        </div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = 'btn-pendiente';
+      btn.textContent = 'PENDIENTE';
+      btn.addEventListener('click', () => completarVario(item.id, btn));
+      div.appendChild(btn);
+      return div;
+    }
+
+    function renderListaVarios(container, items, esUrgente, emptyText) {
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = `<div class="empty">${emptyText}</div>`;
+        return;
+      }
+      items.forEach(item => container.appendChild(crearItemVario(item, esUrgente)));
+    }
+
+    async function cargarVarios() {
+      const contUrg  = document.getElementById('listaUrgentes');
+      const contNorm = document.getElementById('listaNormales');
+      const contProg = document.getElementById('listaVariosProg');
+      const blqProg  = document.getElementById('bloqueProgramados');
+      contNorm.innerHTML = '<div class="empty">Cargando pendientes...</div>';
+
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=getVarios`);
+        const json = await res.json();
+        if (json.status !== 'ok') throw new Error(json.message);
+
+        const urgMap = getUrgentesMap();
+        const all = (json.pendientes || []).map(x => ({
+          ...x,
+          esUrgente: String(x.urgente || '').toUpperCase() === 'SI' || Boolean(urgMap[x.id])
+        }));
+
+        const activos = all.filter(x => !x.programado);
+        const programados = all.filter(x => x.programado);
+        const urgentes = activos.filter(x => x.esUrgente);
+        const normales = activos.filter(x => !x.esUrgente);
+
+        document.getElementById('countVariosActivos').textContent = activos.length;
+        document.getElementById('countUrgentes').textContent = urgentes.length;
+        document.getElementById('countNormales').textContent = normales.length;
+
+        const badge = document.getElementById('badgeVarios');
+        if (activos.length > 0) {
+          badge.textContent = activos.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        contUrg.innerHTML = '';
+        if (!urgentes.length) contUrg.innerHTML = '<div class="empty">Sin tareas urgentes.</div>';
+        else urgentes.forEach(item => contUrg.appendChild(crearItemVario(item, true)));
+
+        contNorm.innerHTML = '';
+        if (!normales.length) contNorm.innerHTML = '<div class="empty">Sin tareas normales.</div>';
+        else normales.forEach(item => contNorm.appendChild(crearItemVario(item, false)));
+        renderListaVarios(contUrg, urgentes, true, 'Sin tareas urgentes.');
+        renderListaVarios(contNorm, normales, false, 'Sin tareas normales.');
+
+        if (programados.length > 0) {
+          blqProg.classList.remove('hidden');
+          document.getElementById('countVariosProg').textContent = programados.length;
+          contProg.innerHTML = '';
+          programados.forEach(item => contProg.appendChild(crearItemVario(item, item.esUrgente)));
+          renderListaVarios(contProg, programados, false, 'Sin programados.');
+        } else {
+          blqProg.classList.add('hidden');
+          contProg.innerHTML = '';
+        }
+      } catch (err) {
+        contNorm.innerHTML = '<div class="empty">Error al cargar Varios.</div>';
+      }
+    }
+
+    async function completarVario(id, btn) {
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'okVario', id })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          setUrgenteFlag(id, false);
+          btn.textContent = 'REALIZADO';
+          btn.classList.add('is-realizado');
+          showMsg(document.getElementById('msgVario'), json.message, 'success');
+          await cargarVarios();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgVario'), 'Error: ' + err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'PENDIENTE';
+      }
+    }
+
+    document.getElementById('variosForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnAddVario');
+      btn.disabled = true;
+      const urgenteVal = document.getElementById('varioUrgente').value;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'addVario',
+            area: document.getElementById('varioArea').value,
+            urgente: urgenteVal,
+            tarea: document.getElementById('varioTarea').value.trim(),
+            fechaProgramada: document.getElementById('varioFechaProg').value || '',
+            horaLimite: document.getElementById('varioHoraLimite').value || ''
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          if (json.id && urgenteVal === 'SI') setUrgenteFlag(json.id, true);
+          showMsg(document.getElementById('msgVario'), json.message, 'success');
+          document.getElementById('varioTarea').value = '';
+          document.getElementById('varioFechaProg').value = '';
+          document.getElementById('varioHoraLimite').value = '';
+          document.getElementById('varioUrgente').value = 'NO';
+          await cargarVarios();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgVario'), 'Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
     });
+
+    document.getElementById('btnResetBase').addEventListener('click', async () => {
+      const fCorte = nuevaFechaInicio.value;
+      const ok = confirm(`¿Seguro que deseas vaciar la pestaña Base y fijar el día cero en ${fCorte}?`);
+      if (!ok) return;
+
+      const btn = document.getElementById('btnResetBase');
+      btn.disabled = true;
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'resetBase',
+            hacerBackup: document.getElementById('chkBackup').checked,
+            nuevaFechaInicio: fCorte
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          showMsg(document.getElementById('msgAjustes'), json.message, 'success');
+          fechaConsulta.value = fCorte;
+          await cargarPendientes();
+        } else {
+          throw new Error(json.message);
+        }
+      } catch (err) {
+        showMsg(document.getElementById('msgAjustes'), 'Error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnRefrescar').addEventListener('click', cargarPendientes);
+    fechaConsulta.addEventListener('change', cargarPendientes);
+
+    cargarPendientes();
+    cargarAreasVarios();
+    cargarVarios();
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
-      });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
-
-    loadTasks();
   </script>
 </body>
 </html>
