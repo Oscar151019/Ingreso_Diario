@@ -156,6 +156,7 @@
       cursor: pointer;
     }
     .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .filter-btn.done-toggle.active { background: var(--ok); border-color: var(--ok); color: #fff; }
 
     label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
     input[type="date"], input[type="datetime-local"], input[type="time"], input[type="text"], select, textarea {
@@ -192,6 +193,7 @@
     .section-title.danger { color: var(--danger); }
     .section-title.primary { color: var(--primary); }
     .section-title.info { color: var(--info); }
+    .section-title.ok { color: #166534; }
 
     .group-box {
       border-radius: 12px;
@@ -374,6 +376,7 @@
         <button type="button" class="filter-btn active" data-filter="todos">Todos</button>
         <button type="button" class="filter-btn" data-filter="criticos">Solo críticos</button>
         <button type="button" class="filter-btn" data-filter="recordatorios">Solo recordatorios</button>
+        <button type="button" class="filter-btn done-toggle" id="btnVerRealizados">Ver realizados (<span id="countRealizadosBtn">0</span>)</button>
       </div>
 
       <div id="bloqueAtrasados" class="hidden">
@@ -389,6 +392,15 @@
         <span id="countHoy">0</span>
       </div>
       <div id="listaHoy"><div class="empty">Cargando tareas...</div></div>
+
+      <div id="bloqueRealizados" class="hidden">
+        <div class="section-title ok">
+          <span>Realizados en la fecha</span>
+          <span id="countRealizados">0</span>
+        </div>
+        <div id="listaRealizados"></div>
+      </div>
+
       <div id="msgPend" class="msg"></div>
     </div>
 
@@ -533,6 +545,7 @@
 
     let cachePendientes = { atrasados: [], hoy: [], totalPendientes: 0 };
     let filtroActual = 'todos';
+    let mostrarRealizados = false;
 
     function getUrgentesMap() {
       try { return JSON.parse(localStorage.getItem(URGENTES_KEY) || '{}'); }
@@ -570,13 +583,20 @@
       });
     });
 
-    document.querySelectorAll('.filter-btn').forEach(btn => {
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         filtroActual = btn.dataset.filter;
         renderPendientes();
       });
+    });
+
+    const btnVerRealizados = document.getElementById('btnVerRealizados');
+    btnVerRealizados.addEventListener('click', () => {
+      mostrarRealizados = !mostrarRealizados;
+      btnVerRealizados.classList.toggle('active', mostrarRealizados);
+      renderPendientes();
     });
 
     function hoyLocal() {
@@ -666,13 +686,36 @@
       });
     }
 
-    function renderPendientes() {
-      const bloqueAtr = document.getElementById('bloqueAtrasados');
-      const listaAtr  = document.getElementById('listaAtrasados');
-      const listaHoy  = document.getElementById('listaHoy');
+    function actualizarBadgePendientes() {
+      const atr = (cachePendientes.atrasados || []).filter(x => !x.completado);
+      const hoyPend = (cachePendientes.hoy || []).filter(x => !x.completado);
+      const total = atr.length + hoyPend.filter(x => !x.esRecordatorio).length;
+      const badge = document.getElementById('badgePend');
+      if (total > 0) {
+        badge.textContent = total;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
 
-      const atr = filtroActual === 'recordatorios' ? [] : (cachePendientes.atrasados || []);
-      let hoy = cachePendientes.hoy || [];
+    function renderPendientes() {
+      const bloqueAtr  = document.getElementById('bloqueAtrasados');
+      const listaAtr   = document.getElementById('listaAtrasados');
+      const listaHoy   = document.getElementById('listaHoy');
+      const bloqueReal = document.getElementById('bloqueRealizados');
+      const listaReal  = document.getElementById('listaRealizados');
+
+      const todosHoy = cachePendientes.hoy || [];
+      const realizadosHoy = todosHoy.filter(x => x.completado);
+      document.getElementById('countRealizadosBtn').textContent = realizadosHoy.length;
+      document.getElementById('countRealizados').textContent = realizadosHoy.length;
+
+      const atr = filtroActual === 'recordatorios'
+        ? []
+        : (cachePendientes.atrasados || []).filter(x => !x.completado);
+
+      let hoy = todosHoy.filter(x => !x.completado);
       if (filtroActual === 'criticos') hoy = hoy.filter(x => !x.esRecordatorio);
       else if (filtroActual === 'recordatorios') hoy = hoy.filter(x => x.esRecordatorio);
 
@@ -686,7 +729,17 @@
       }
 
       document.getElementById('countHoy').textContent = hoy.length;
-      renderPendientesPorAreas(listaHoy, hoy, false, 'No hay tareas para este filtro.');
+      renderPendientesPorAreas(listaHoy, hoy, false, 'No hay tareas pendientes para este filtro.');
+
+      if (mostrarRealizados) {
+        bloqueReal.classList.remove('hidden');
+        renderPendientesPorAreas(listaReal, realizadosHoy, false, 'Aún no hay tareas marcadas como realizadas hoy.');
+      } else {
+        bloqueReal.classList.add('hidden');
+        listaReal.innerHTML = '';
+      }
+
+      actualizarBadgePendientes();
     }
 
     async function cargarPendientes() {
@@ -698,13 +751,6 @@
         if (json.status !== 'ok') throw new Error(json.message);
 
         cachePendientes = json;
-        const badge = document.getElementById('badgePend');
-        if (json.totalPendientes > 0) {
-          badge.textContent = json.totalPendientes;
-          badge.classList.remove('hidden');
-        } else {
-          badge.classList.add('hidden');
-        }
         renderPendientes();
       } catch (err) {
         listaHoy.innerHTML = '<div class="empty">Error al consultar tareas.</div>';
@@ -722,10 +768,15 @@
         });
         const json = await res.json();
         if (json.status === 'ok') {
-          btn.textContent = 'REALIZADO';
-          btn.classList.add('is-realizado');
-          showMsg(document.getElementById('msgPend'), `"${item.trabajo}" marcado como REALIZADO.`, 'success');
-          await cargarPendientes();
+          const targetKey = `${item.fecha}|${item.area}|${item.trabajo}`;
+          cachePendientes.atrasados = (cachePendientes.atrasados || []).filter(
+            x => `${x.fecha}|${x.area}|${x.trabajo}` !== targetKey
+          );
+          cachePendientes.hoy = (cachePendientes.hoy || []).map(x =>
+            `${x.fecha}|${x.area}|${x.trabajo}` === targetKey ? { ...x, completado: true, estado: 'REALIZADO' } : x
+          );
+          renderPendientes();
+          showMsg(document.getElementById('msgPend'), `"${item.trabajo}" marcado como REALIZADO y ocultado.`, 'success');
         } else {
           throw new Error(json.message);
         }
